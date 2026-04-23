@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { INDIAN_LANGUAGES, getT } from '../data/translations';
 
 export default function LoginScreen({ onLogin, langCode, setLangCode }) {
-  const lang = { code: langCode, name: INDIAN_LANGUAGES.find(l => l.code === langCode)?.name || 'English' };
   const t = getT(langCode);
   const isOther = !['en', 'hi'].includes(langCode);
+  const currentLang = INDIAN_LANGUAGES.find(l => l.code === langCode);
 
   const [step, setStep] = useState('mobile');
   const [mobile, setMobile] = useState('');
@@ -21,11 +21,15 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
     if (mobile.length < 10) return;
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/otp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile }) });
+      const res = await fetch('/api/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile }),
+      });
       const data = await res.json();
       if (data.success) { setDemoMode(!!data.demo); setStep('otp'); }
       else setError(data.message || 'Failed to send OTP');
-    } catch { setError('Server unreachable. Make sure the backend is running.'); }
+    } catch { setError('Server unreachable — click "Use Demo Account" below.'); }
     finally { setLoading(false); }
   };
 
@@ -33,19 +37,29 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
     if (otp.length < 4) return;
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/otp/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile, otp }) });
+      const res = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile, otp }),
+      });
       const data = await res.json();
       if (data.success) onLogin();
-      else setError(data.message || 'Incorrect OTP.');
-    } catch { setError('Server unreachable. Make sure the backend is running.'); }
+      else setError(data.message || 'Incorrect OTP. Please try again.');
+    } catch { setError('Server unreachable — click "Use Demo Account" below.'); }
     finally { setLoading(false); }
   };
 
-  const handleSelectLang = (l) => { setLangCode(l.code); setShowLangModal(false); setLangSearch(''); };
-  const filteredLangs = INDIAN_LANGUAGES.filter(l =>
-    l.english.toLowerCase().includes(langSearch.toLowerCase()) || l.name.includes(langSearch) || l.state.toLowerCase().includes(langSearch.toLowerCase())
-  );
+  const handleSelectLang = (code) => {
+    setLangCode(code);
+    setShowLangModal(false);
+    setLangSearch('');
+  };
 
+  const filteredLangs = INDIAN_LANGUAGES.filter(l =>
+    l.english.toLowerCase().includes(langSearch.toLowerCase()) ||
+    l.name.includes(langSearch) ||
+    l.state.toLowerCase().includes(langSearch.toLowerCase())
+  );
 
   return (
     <>
@@ -56,7 +70,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
         </div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-          className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+          className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden z-10">
 
           {/* Header */}
           <div className="bg-gradient-to-r from-[#1a237e] to-[#1565c0] p-8 text-white text-center">
@@ -66,31 +80,22 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
             <h1 className="text-2xl font-bold">{t.title}</h1>
             <p className="text-blue-200 text-sm mt-1">{t.sub}</p>
 
-            {/* 3-option Language Toggle: English | हिंदी | Other */}
+            {/* 3-option Language Toggle */}
             <div className="flex justify-center mt-5">
               <div className="flex bg-white/10 border border-white/20 rounded-2xl overflow-hidden">
-                <button
-                  onClick={() => handleSelectLang({ code: 'en', name: 'English' })}
+                <button onClick={() => handleSelectLang('en')}
                   className={`px-4 py-2 text-sm font-bold transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                   English
                 </button>
-
-                {/* Hindi */}
-                <button
-                  onClick={() => handleSelectLang({ code: 'hi', name: 'हिंदी' })}
+                <button onClick={() => handleSelectLang('hi')}
                   className={`px-4 py-2 text-sm font-bold border-x border-white/20 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                   हिंदी
                 </button>
-
-                {/* Other */}
-                <button
-                  onClick={() => setShowLangModal(true)}
+                <button onClick={() => setShowLangModal(true)}
                   className={`px-4 py-2 text-sm font-bold flex items-center gap-1.5 transition-colors ${isOther ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
-                  {isOther ? (
-                    <span className="max-w-[60px] truncate">{lang.name}</span>
-                  ) : (
-                    <><Globe size={14} /> Other</>
-                  )}
+                  {isOther && currentLang
+                    ? <span className="max-w-[64px] truncate">{currentLang.name}</span>
+                    : <><Globe size={13} /> Other</>}
                 </button>
               </div>
             </div>
@@ -104,6 +109,13 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               <div className="flex-1 bg-green-600" />
             </div>
 
+            {/* Error */}
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2 rounded-xl">
+                ⚠️ {error}
+              </div>
+            )}
+
             {step === 'mobile' ? (
               <>
                 <div>
@@ -116,13 +128,6 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                       className="flex-1 px-3 py-3 outline-none text-slate-800 font-semibold tracking-widest" />
                   </div>
                 </div>
-
-                {/* Error message */}
-                {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2 rounded-xl">
-                    ⚠️ {error}
-                  </div>
-                )}
                 <button onClick={handleSendOtp} disabled={mobile.length < 10 || loading}
                   className="w-full bg-[#1a237e] hover:bg-[#1565c0] disabled:opacity-50 text-white py-3.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
                   {loading
@@ -140,19 +145,9 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                     placeholder="• • • • • •"
                     className="w-full mt-2 border-2 border-slate-200 focus:border-[#1a237e] rounded-xl px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] outline-none transition-colors text-slate-800" />
                 </div>
-
-                {/* Demo mode hint */}
                 {demoMode && (
                   <div className="bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-2">
-                    <span>🟡</span>
-                    <span>Demo mode: use OTP <strong className="font-bold tracking-widest">123456</strong></span>
-                  </div>
-                )}
-
-                {/* Error message */}
-                {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2 rounded-xl">
-                    ⚠️ {error}
+                    🟡 Demo mode — use OTP <strong className="tracking-widest ml-1">123456</strong>
                   </div>
                 )}
                 <button onClick={handleVerify} disabled={otp.length < 4 || loading}
@@ -174,7 +169,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               <Globe size={16} /> {t.mock}
             </button>
 
-            <p className="text-center text-xs text-slate-400">🔒 Secured by DigiLocker & Aadhaar Auth</p>
+            <p className="text-center text-xs text-slate-400">🔒 Secured by DigiLocker &amp; Aadhaar Auth</p>
           </div>
         </motion.div>
       </div>
@@ -191,7 +186,6 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden z-10">
 
-              {/* Header */}
               <div className="bg-gradient-to-r from-[#1a237e] to-[#1565c0] p-5 flex justify-between items-center text-white">
                 <div className="flex items-center gap-2">
                   <Globe size={20} className="text-orange-300" />
@@ -206,14 +200,10 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                 </button>
               </div>
 
-              {/* Tricolor */}
               <div className="flex h-0.5">
-                <div className="flex-1 bg-orange-500" />
-                <div className="flex-1 bg-white border-y border-slate-200" />
-                <div className="flex-1 bg-green-500" />
+                <div className="flex-1 bg-orange-500" /><div className="flex-1 bg-white border-y border-slate-200" /><div className="flex-1 bg-green-500" />
               </div>
 
-              {/* Search */}
               <div className="p-4 border-b border-slate-100">
                 <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
                   <Search size={16} className="text-slate-400 flex-shrink-0" />
@@ -223,29 +213,22 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                 </div>
               </div>
 
-              {/* Quick picks */}
               <div className="px-4 py-3 border-b border-slate-100">
                 <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">Popular</p>
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    { code: 'kn', name: 'ಕನ್ನಡ', english: 'Kannada' },
-                    { code: 'ta', name: 'தமிழ்', english: 'Tamil' },
-                    { code: 'te', name: 'తెలుగు', english: 'Telugu' },
-                    { code: 'ml', name: 'മലയാളം', english: 'Malayalam' },
-                    { code: 'mr', name: 'मराठी', english: 'Marathi' },
-                    { code: 'bn', name: 'বাংলা', english: 'Bengali' },
-                    { code: 'gu', name: 'ગુજરાતી', english: 'Gujarati' },
-                    { code: 'pa', name: 'ਪੰਜਾਬੀ', english: 'Punjabi' },
-                  ].map(l => (
-                    <button key={l.code} onClick={() => handleSelectLang(l)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${lang.code === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
-                      {l.name} <span className="opacity-60 text-[10px]">{l.english}</span>
-                    </button>
-                  ))}
+                  {['kn','ta','te','ml','mr','bn','gu','pa'].map(code => {
+                    const l = INDIAN_LANGUAGES.find(x => x.code === code);
+                    if (!l) return null;
+                    return (
+                      <button key={code} onClick={() => handleSelectLang(code)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${langCode === code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
+                        {l.name} <span className="opacity-60 text-[10px]">{l.english}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* All Languages Grid */}
               <div className="p-4 max-h-[260px] overflow-y-auto">
                 <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
                   All Scheduled Languages ({filteredLangs.length})
@@ -255,13 +238,13 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     {filteredLangs.map(l => (
-                      <button key={l.code} onClick={() => handleSelectLang(l)}
-                        className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all ${lang.code === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 border-slate-100 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
+                      <button key={l.code} onClick={() => handleSelectLang(l.code)}
+                        className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 border-slate-100 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
                         <div>
-                          <div className={`text-base font-bold leading-none ${lang.code === l.code ? 'text-white' : 'text-slate-800'}`}>{l.name}</div>
-                          <div className={`text-[11px] mt-0.5 ${lang.code === l.code ? 'text-blue-200' : 'text-slate-400'}`}>{l.english}</div>
+                          <div className={`text-base font-bold leading-none ${langCode === l.code ? 'text-white' : 'text-slate-800'}`}>{l.name}</div>
+                          <div className={`text-[11px] mt-0.5 ${langCode === l.code ? 'text-blue-200' : 'text-slate-400'}`}>{l.english}</div>
                         </div>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${lang.code === l.code ? 'bg-white/20 text-blue-200' : 'bg-slate-200 text-slate-500'}`}>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${langCode === l.code ? 'bg-white/20 text-blue-200' : 'bg-slate-200 text-slate-500'}`}>
                           {l.state}
                         </span>
                       </button>
