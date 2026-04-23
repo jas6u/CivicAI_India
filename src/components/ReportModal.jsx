@@ -1,33 +1,11 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Image, Video, Mic, Loader2, Bot, CheckCircle, Send, AlertTriangle, Globe, Lock, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-<<<<<<< HEAD
 import { analyzeImageWithGemini } from '../utils/gemini';
-
-
 
 const STEPS = ['upload', 'scanning', 'result', 'success'];
 
 export default function ReportModal({ onClose, onSubmit, t = {} }) {
-=======
-import { AI_ANALYSIS_RESULTS } from '../data/mockData';
-
-// Call backend Gemini Vision endpoint
-async function analyzeWithGemini(imageBase64) {
-  const res = await fetch('/api/analyze', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ imageBase64 }),
-  });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message || 'Analysis failed');
-  return data;
-}
-
-const STEPS = ['upload', 'scanning', 'result', 'success'];
-
-export default function ReportModal({ onClose, onSubmit }) {
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
   const [step, setStep] = useState('upload');
   const [uploadType, setUploadType] = useState(null); // image | video | audio
   const [preview, setPreview] = useState(null);
@@ -41,8 +19,6 @@ export default function ReportModal({ onClose, onSubmit }) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
-<<<<<<< HEAD
-<<<<<<< HEAD
       const imageBase64 = ev.target.result;
       setPreview(imageBase64);
       setStep('scanning');
@@ -56,28 +32,6 @@ export default function ReportModal({ onClose, onSubmit }) {
         setAiResult(fallback);
         setTitle(fallback.issue);
       }
-=======
-      setPreview(ev.target.result);
-      setStep('scanning');
-      const result = await simulateGeminiAI(file);
-      setAiResult(result);
-      setTitle(result.issue);
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
-=======
-      const imageBase64 = ev.target.result;
-      setPreview(imageBase64);
-      setStep('scanning');
-      try {
-        const result = await analyzeWithGemini(imageBase64);
-        setAiResult(result);
-        setTitle(result.issue);
-      } catch {
-        // Fallback to demo result if server unreachable
-        const fallback = { issue: 'Pothole / Road Damage Detected', authority: 'BBMP', scope: 'General Neighborhood', severity: 'High', confidence: 94, description: 'Issue detected from uploaded image.' };
-        setAiResult(fallback);
-        setTitle(fallback.issue);
-      }
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
       setStep('result');
     };
     reader.readAsDataURL(file);
@@ -158,45 +112,24 @@ export default function ReportModal({ onClose, onSubmit }) {
                     <div className="bg-[#1a237e]/10 p-3 rounded-full">
                       <Upload size={28} className="text-[#1a237e] dark:text-blue-400" />
                     </div>
-<<<<<<< HEAD
                     <span className="font-bold text-[#1a237e] dark:text-blue-400">{t.submit || 'Confirm & Submit'}</span>
-=======
-                    <span className="font-bold text-[#1a237e] dark:text-blue-400">Tap to select {uploadType}</span>
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                     <span className="text-xs text-slate-400">Your evidence will be analyzed by AI</span>
                     <input type="file" className="hidden" accept={uploadType === 'image' ? 'image/*' : uploadType === 'video' ? 'video/*' : 'audio/*'} onChange={handleFile} />
                   </motion.label>
                 )}
 
                 {/* Quick Submit without media */}
-<<<<<<< HEAD
-<<<<<<< HEAD
                 <button onClick={async () => {
                   setStep('scanning');
                   try {
                     const result = await analyzeImageWithGemini(null);
                     setAiResult(result); setTitle(result.issue);
                   } catch {
-                    const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually.' };
-=======
-                <button onClick={async () => {
-                  setStep('scanning');
-                  try {
-                    const result = await analyzeWithGemini(null);
-                    setAiResult(result); setTitle(result.issue);
-                  } catch {
                     const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually without image.' };
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
                     setAiResult(fallback); setTitle(fallback.issue);
                   }
                   setStep('result');
                 }}
-<<<<<<< HEAD
-=======
-                <button onClick={() => { setStep('scanning'); simulateGeminiAI(null).then(r => { setAiResult(r); setTitle(r.issue); setStep('result'); }); }}
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
-=======
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
                   className="w-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs font-medium py-2 transition-colors flex items-center justify-center gap-1">
                   Skip upload, describe manually <ChevronRight size={12} />
                 </button>
@@ -227,11 +160,7 @@ export default function ReportModal({ onClose, onSubmit }) {
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                     <div className="bg-black/80 backdrop-blur-md border border-cyan-500/50 px-5 py-2.5 rounded-full flex items-center gap-2">
                       <Loader2 size={16} className="animate-spin text-cyan-400" />
-<<<<<<< HEAD
                       <span className="text-sm font-bold text-cyan-300">{t.analyzing || 'Gemini AI Analyzing...'}</span>
-=======
-                      <span className="text-sm font-bold text-cyan-300">Gemini AI Analyzing...</span>
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                     </div>
                     <div className="flex gap-1">
                       {['Scanning image', 'Detecting issue', 'Routing authority'].map((msg, i) => (
@@ -258,11 +187,7 @@ export default function ReportModal({ onClose, onSubmit }) {
                 <div className="flex gap-3 p-3.5 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
                   <Bot size={22} className="text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                   <div>
-<<<<<<< HEAD
                     <h4 className="font-bold text-green-800 dark:text-green-300 text-sm">{t.analysisComplete || 'Analysis Complete'}</h4>
-=======
-                    <h4 className="font-bold text-green-800 dark:text-green-300 text-sm">Gemini AI Analysis Complete</h4>
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                     <p className="text-xs text-green-700 dark:text-green-400/80 mt-0.5">Issue identified with {aiResult.confidence}% confidence</p>
                   </div>
                 </div>
