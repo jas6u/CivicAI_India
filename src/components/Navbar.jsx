@@ -4,31 +4,8 @@ import { LOCALITIES } from '../data/mockData';
 import { INDIAN_LANGUAGES } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// All 22 Scheduled Languages of India + English
-const INDIAN_LANGUAGES = [
-  { code: 'as', name: 'অসমীয়া', english: 'Assamese', state: 'Assam' },
-  { code: 'bn', name: 'বাংলা', english: 'Bengali', state: 'West Bengal' },
-  { code: 'brx', name: 'बड़ो', english: 'Bodo', state: 'Assam' },
-  { code: 'doi', name: 'डोगरी', english: 'Dogri', state: 'J&K' },
-  { code: 'gu', name: 'ગુજરાતી', english: 'Gujarati', state: 'Gujarat' },
-  { code: 'hi', name: 'हिंदी', english: 'Hindi', state: 'North India' },
-  { code: 'kn', name: 'ಕನ್ನಡ', english: 'Kannada', state: 'Karnataka' },
-  { code: 'ks', name: 'کٲشُر', english: 'Kashmiri', state: 'J&K' },
-  { code: 'kok', name: 'कोंकणी', english: 'Konkani', state: 'Goa' },
-  { code: 'mai', name: 'मैथिली', english: 'Maithili', state: 'Bihar' },
-  { code: 'ml', name: 'മലയാളം', english: 'Malayalam', state: 'Kerala' },
-  { code: 'mni', name: 'মৈতৈলোন্', english: 'Manipuri', state: 'Manipur' },
-  { code: 'mr', name: 'मराठी', english: 'Marathi', state: 'Maharashtra' },
-  { code: 'ne', name: 'नेपाली', english: 'Nepali', state: 'Sikkim' },
-  { code: 'or', name: 'ଓଡ଼ିଆ', english: 'Odia', state: 'Odisha' },
-  { code: 'pa', name: 'ਪੰਜਾਬੀ', english: 'Punjabi', state: 'Punjab' },
-  { code: 'sa', name: 'संस्कृतम्', english: 'Sanskrit', state: 'Classical' },
-  { code: 'sat', name: 'ᱥᱟᱱᱛᱟᱲᱤ', english: 'Santali', state: 'Jharkhand' },
-  { code: 'sd', name: 'سنڌي', english: 'Sindhi', state: 'Sindh' },
-  { code: 'ta', name: 'தமிழ்', english: 'Tamil', state: 'Tamil Nadu' },
-  { code: 'te', name: 'తెలుగు', english: 'Telugu', state: 'Andhra Pradesh' },
-  { code: 'ur', name: 'اردو', english: 'Urdu', state: 'Multiple States' },
-];
+
+
 
 export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t }) {
   const [showLocalities, setShowLocalities] = useState(false);
