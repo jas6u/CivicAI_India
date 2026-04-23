@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { MapPin, Bell, ChevronDown, Moon, Sun, Shield, LogOut, Globe, X, Search } from 'lucide-react';
 import { LOCALITIES } from '../data/mockData';
+import { INDIAN_LANGUAGES } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // All 22 Scheduled Languages of India + English
@@ -29,10 +30,9 @@ const INDIAN_LANGUAGES = [
   { code: 'ur', name: 'اردو', english: 'Urdu', state: 'Multiple States' },
 ];
 
-export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout }) {
+export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t }) {
   const [showLocalities, setShowLocalities] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
-  const [lang, setLang] = useState({ code: 'en', name: 'English', english: 'English' });
   const [langSearch, setLangSearch] = useState('');
 
   // Close dropdowns on outside click
@@ -51,11 +51,7 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
     l.state.toLowerCase().includes(langSearch.toLowerCase())
   );
 
-  const handleSelectLang = (l) => {
-    setLang(l);
-    setShowLangModal(false);
-    setLangSearch('');
-  };
+  const handleSelectLang = (l) => { setLangCode(l.code); setShowLangModal(false); setLangSearch(''); };
 
   return (
     <>
@@ -103,7 +99,7 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
 
           {/* View Toggle */}
           <div className="hidden md:flex bg-white/10 rounded-xl p-1 gap-1 border border-white/20">
-            {[['citizen', 'Citizen View'], ['authority', 'Authority View']].map(([v, label]) => (
+            {[['citizen', t.citizen], ['authority', t.authority]].map(([v, label]) => (
               <button key={v} onClick={() => setView(v)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${view === v ? 'bg-white text-[#1a237e] shadow' : 'text-blue-200 hover:text-white'}`}>
                 {label}
@@ -118,21 +114,21 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
             <div className="flex bg-white/10 border border-white/20 rounded-xl overflow-hidden text-xs font-bold">
               {/* English */}
               <button onClick={() => handleSelectLang({ code: 'en', name: 'English', english: 'English' })}
-                className={`px-2.5 py-2 transition-colors ${lang.code === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                className={`px-2.5 py-2 transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                 EN
               </button>
 
               {/* Hindi */}
               <button onClick={() => handleSelectLang({ code: 'hi', name: 'हिंदी', english: 'Hindi' })}
-                className={`px-2.5 py-2 border-x border-white/20 transition-colors ${lang.code === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                className={`px-2.5 py-2 border-x border-white/20 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                 हि
               </button>
 
               {/* Other — opens full Indian languages modal */}
               <button onClick={() => setShowLangModal(true)}
-                className={`px-2.5 py-2 flex items-center gap-1 transition-colors ${!['en', 'hi'].includes(lang.code) ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
-                {!['en', 'hi'].includes(lang.code) ? (
-                  <span className="max-w-[32px] truncate">{lang.name}</span>
+                className={`px-2.5 py-2 flex items-center gap-1 transition-colors ${!['en', 'hi'].includes(langCode) ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                {!['en', 'hi'].includes(langCode) ? (
+                  <span className="max-w-[32px] truncate">{INDIAN_LANGUAGES.find(l => l.code === langCode)?.name}</span>
                 ) : (
                   <><Globe size={12} /> <span>More</span></>
                 )}
@@ -153,7 +149,7 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
             {/* Report Button */}
             <button onClick={onReport}
               className="bg-orange-500 hover:bg-orange-400 text-white px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-              + Report
+              + {t.report}
             </button>
 
             {/* Logout */}

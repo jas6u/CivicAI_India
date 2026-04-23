@@ -7,23 +7,26 @@ import ReportModal from './components/ReportModal';
 import MapPanel from './components/MapPanel';
 import AuthorityDashboard from './components/AuthorityDashboard';
 import { MOCK_ISSUES, LOCALITIES } from './data/mockData';
+import { getT } from './data/translations';
 import { Filter, Map, List, Bot } from 'lucide-react';
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [dark, setDark] = useState(false);
+  const [langCode, setLangCode] = useState('en');
   const [locality, setLocality] = useState(LOCALITIES[0]);
-  const [view, setView] = useState('citizen'); // citizen | authority
+  const [view, setView] = useState('citizen');
   const [showModal, setShowModal] = useState(false);
   const [issues, setIssues] = useState(MOCK_ISSUES);
-  const [feedFilter, setFeedFilter] = useState('All'); // All | Pending | Verified | Solved
+  const [feedFilter, setFeedFilter] = useState('All');
   const [showMap, setShowMap] = useState(true);
+  const t = getT(langCode);
 
   // Toggle dark mode on <html>
   if (dark) document.documentElement.classList.add('dark');
   else document.documentElement.classList.remove('dark');
 
-  if (!loggedIn) return <LoginScreen onLogin={() => setLoggedIn(true)} />;
+  if (!loggedIn) return <LoginScreen onLogin={() => setLoggedIn(true)} langCode={langCode} setLangCode={setLangCode} />;
 
   const handleUpvote = (id) =>
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));
@@ -72,6 +75,7 @@ export default function App() {
         view={view} setView={setView}
         onReport={() => setShowModal(true)}
         onLogout={() => setLoggedIn(false)}
+        langCode={langCode} setLangCode={setLangCode} t={t}
       />
 
       <main className="max-w-6xl mx-auto px-4 py-6">
@@ -145,7 +149,7 @@ export default function App() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
-                    <List size={20} className="text-orange-500" /> Neighborhood Wall
+                    <List size={20} className="text-orange-500" /> {t.feed}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{feedIssues.length} issues in {locality.name}</p>
                 </div>
@@ -153,10 +157,10 @@ export default function App() {
                 {/* Filter chips */}
                 <div className="flex items-center gap-2 flex-wrap">
                   <Filter size={14} className="text-slate-400" />
-                  {['All', 'Pending', 'Verified', 'Solved'].map(f => (
-                    <button key={f} onClick={() => setFeedFilter(f)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${feedFilter === f ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
-                      {f}
+                  {[['All','All'], ['Pending', t.pending], ['Verified', t.verified], ['Solved', t.solved]].map(([val, label]) => (
+                    <button key={val} onClick={() => setFeedFilter(val)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${feedFilter === val ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -164,26 +168,26 @@ export default function App() {
 
               {feedIssues.length > 0 ? (
                 feedIssues.map(issue => (
-                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} isOwner={issue.reportedBy === 'You'} />
+                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} isOwner={issue.reportedBy === 'You'} t={t} />
                 ))
               ) : (
                 <div className="text-center py-20 text-slate-400 dark:text-slate-500">
                   <Bot size={48} className="mx-auto mb-4 opacity-30" />
-                  <p className="font-bold text-lg">No issues found</p>
+                  <p className="font-bold text-lg">{t.noIssues}</p>
                   <p className="text-sm mt-1">Be the first to report a problem in {locality.name}</p>
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <AuthorityDashboard issues={issues} onMarkSolved={handleMarkSolved} />
+          <AuthorityDashboard issues={issues} onMarkSolved={handleMarkSolved} t={t} />
         )}
       </main>
 
       {/* Report Modal */}
       <AnimatePresence>
         {showModal && (
-          <ReportModal onClose={() => setShowModal(false)} onSubmit={handleNewReport} />
+          <ReportModal onClose={() => setShowModal(false)} onSubmit={handleNewReport} t={t} />
         )}
       </AnimatePresence>
     </div>

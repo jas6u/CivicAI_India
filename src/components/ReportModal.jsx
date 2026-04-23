@@ -17,7 +17,7 @@ function simulateGeminiAI(file) {
 
 const STEPS = ['upload', 'scanning', 'result', 'success'];
 
-export default function ReportModal({ onClose, onSubmit }) {
+export default function ReportModal({ onClose, onSubmit, t = {} }) {
   const [step, setStep] = useState('upload');
   const [uploadType, setUploadType] = useState(null); // image | video | audio
   const [preview, setPreview] = useState(null);
@@ -116,7 +116,7 @@ export default function ReportModal({ onClose, onSubmit }) {
                     <div className="bg-[#1a237e]/10 p-3 rounded-full">
                       <Upload size={28} className="text-[#1a237e] dark:text-blue-400" />
                     </div>
-                    <span className="font-bold text-[#1a237e] dark:text-blue-400">Tap to select {uploadType}</span>
+                    <span className="font-bold text-[#1a237e] dark:text-blue-400">{t.submit || 'Confirm & Submit'}</span>
                     <span className="text-xs text-slate-400">Your evidence will be analyzed by AI</span>
                     <input type="file" className="hidden" accept={uploadType === 'image' ? 'image/*' : uploadType === 'video' ? 'video/*' : 'audio/*'} onChange={handleFile} />
                   </motion.label>
@@ -154,7 +154,7 @@ export default function ReportModal({ onClose, onSubmit }) {
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                     <div className="bg-black/80 backdrop-blur-md border border-cyan-500/50 px-5 py-2.5 rounded-full flex items-center gap-2">
                       <Loader2 size={16} className="animate-spin text-cyan-400" />
-                      <span className="text-sm font-bold text-cyan-300">Gemini AI Analyzing...</span>
+                      <span className="text-sm font-bold text-cyan-300">{t.analyzing || 'Gemini AI Analyzing...'}</span>
                     </div>
                     <div className="flex gap-1">
                       {['Scanning image', 'Detecting issue', 'Routing authority'].map((msg, i) => (
@@ -181,7 +181,7 @@ export default function ReportModal({ onClose, onSubmit }) {
                 <div className="flex gap-3 p-3.5 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
                   <Bot size={22} className="text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-bold text-green-800 dark:text-green-300 text-sm">Gemini AI Analysis Complete</h4>
+                    <h4 className="font-bold text-green-800 dark:text-green-300 text-sm">{t.analysisComplete || 'Analysis Complete'}</h4>
                     <p className="text-xs text-green-700 dark:text-green-400/80 mt-0.5">Issue identified with {aiResult.confidence}% confidence</p>
                   </div>
                 </div>

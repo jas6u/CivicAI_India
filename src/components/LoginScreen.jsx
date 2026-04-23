@@ -1,39 +1,13 @@
 import { useState } from 'react';
 import { Smartphone, Shield, ChevronRight, Globe, X, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { INDIAN_LANGUAGES, getT } from '../data/translations';
 
-const INDIAN_LANGUAGES = [
-  { code: 'as', name: 'অসমীয়া', english: 'Assamese', state: 'Assam' },
-  { code: 'bn', name: 'বাংলা', english: 'Bengali', state: 'West Bengal' },
-  { code: 'brx', name: 'बड़ो', english: 'Bodo', state: 'Assam' },
-  { code: 'doi', name: 'डोगरी', english: 'Dogri', state: 'J&K' },
-  { code: 'gu', name: 'ગુજરાતી', english: 'Gujarati', state: 'Gujarat' },
-  { code: 'hi', name: 'हिंदी', english: 'Hindi', state: 'North India' },
-  { code: 'kn', name: 'ಕನ್ನಡ', english: 'Kannada', state: 'Karnataka' },
-  { code: 'ks', name: 'کٲشُر', english: 'Kashmiri', state: 'J&K' },
-  { code: 'kok', name: 'कोंकणी', english: 'Konkani', state: 'Goa' },
-  { code: 'mai', name: 'मैथिली', english: 'Maithili', state: 'Bihar' },
-  { code: 'ml', name: 'മലയാളം', english: 'Malayalam', state: 'Kerala' },
-  { code: 'mni', name: 'মৈতৈলোন্', english: 'Manipuri', state: 'Manipur' },
-  { code: 'mr', name: 'मराठी', english: 'Marathi', state: 'Maharashtra' },
-  { code: 'ne', name: 'नेपाली', english: 'Nepali', state: 'Sikkim' },
-  { code: 'or', name: 'ଓଡ଼ିଆ', english: 'Odia', state: 'Odisha' },
-  { code: 'pa', name: 'ਪੰਜਾਬੀ', english: 'Punjabi', state: 'Punjab' },
-  { code: 'sa', name: 'संस्कृतम्', english: 'Sanskrit', state: 'Classical' },
-  { code: 'sat', name: 'ᱥᱟᱱᱛᱟᱲᱤ', english: 'Santali', state: 'Jharkhand' },
-  { code: 'sd', name: 'سنڌي', english: 'Sindhi', state: 'Sindh' },
-  { code: 'ta', name: 'தமிழ்', english: 'Tamil', state: 'Tamil Nadu' },
-  { code: 'te', name: 'తెలుగు', english: 'Telugu', state: 'Andhra Pradesh' },
-  { code: 'ur', name: 'اردو', english: 'Urdu', state: 'Multiple States' },
-];
+export default function LoginScreen({ onLogin, langCode, setLangCode }) {
+  const lang = { code: langCode, name: INDIAN_LANGUAGES.find(l => l.code === langCode)?.name || 'English' };
+  const t = getT(langCode);
+  const isOther = !['en', 'hi'].includes(langCode);
 
-const TRANSLATIONS = {
-  en: { title: 'CivicAI India', sub: 'Your voice. Your locality. Your rights.', mobile: 'Enter Mobile Number', otp: 'Enter OTP', send: 'Send OTP', verify: 'Verify & Login', mock: 'Use Demo Account', disclaimer: 'OTP sent to your Aadhaar-linked mobile number' },
-  hi: { title: 'सिविकAI इंडिया', sub: 'आपकी आवाज़। आपका इलाका। आपके अधिकार।', mobile: 'मोबाइल नंबर दर्ज करें', otp: 'OTP दर्ज करें', send: 'OTP भेजें', verify: 'सत्यापित करें', mock: 'डेमो खाता उपयोग करें', disclaimer: 'आपके आधार से जुड़े नंबर पर OTP भेजा गया' },
-};
-
-export default function LoginScreen({ onLogin }) {
-  const [lang, setLang] = useState({ code: 'en', name: 'English' });
   const [step, setStep] = useState('mobile');
   const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
@@ -43,68 +17,35 @@ export default function LoginScreen({ onLogin }) {
   const [showLangModal, setShowLangModal] = useState(false);
   const [langSearch, setLangSearch] = useState('');
 
-  const t = TRANSLATIONS[lang.code] || TRANSLATIONS.en;
-
   const handleSendOtp = async () => {
     if (mobile.length < 10) return;
-    setLoading(true);
-    setError('');
+    setLoading(true); setError('');
     try {
-      const res = await fetch('/api/otp/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile }),
-      });
+      const res = await fetch('/api/otp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile }) });
       const data = await res.json();
-      if (data.success) {
-        setDemoMode(!!data.demo);
-        setStep('otp');
-      } else {
-        setError(data.message || 'Failed to send OTP');
-      }
-    } catch (err) {
-      setError('Server unreachable. Make sure the backend is running.');
-    } finally {
-      setLoading(false);
-    }
+      if (data.success) { setDemoMode(!!data.demo); setStep('otp'); }
+      else setError(data.message || 'Failed to send OTP');
+    } catch { setError('Server unreachable. Make sure the backend is running.'); }
+    finally { setLoading(false); }
   };
 
   const handleVerify = async () => {
     if (otp.length < 4) return;
-    setLoading(true);
-    setError('');
+    setLoading(true); setError('');
     try {
-      const res = await fetch('/api/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile, otp }),
-      });
+      const res = await fetch('/api/otp/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile, otp }) });
       const data = await res.json();
-      if (data.success) {
-        onLogin();
-      } else {
-        setError(data.message || 'Incorrect OTP. Please try again.');
-      }
-    } catch (err) {
-      setError('Server unreachable. Make sure the backend is running.');
-    } finally {
-      setLoading(false);
-    }
+      if (data.success) onLogin();
+      else setError(data.message || 'Incorrect OTP.');
+    } catch { setError('Server unreachable. Make sure the backend is running.'); }
+    finally { setLoading(false); }
   };
 
-  const handleSelectLang = (l) => {
-    setLang(l);
-    setShowLangModal(false);
-    setLangSearch('');
-  };
-
+  const handleSelectLang = (l) => { setLangCode(l.code); setShowLangModal(false); setLangSearch(''); };
   const filteredLangs = INDIAN_LANGUAGES.filter(l =>
-    l.english.toLowerCase().includes(langSearch.toLowerCase()) ||
-    l.name.includes(langSearch) ||
-    l.state.toLowerCase().includes(langSearch.toLowerCase())
+    l.english.toLowerCase().includes(langSearch.toLowerCase()) || l.name.includes(langSearch) || l.state.toLowerCase().includes(langSearch.toLowerCase())
   );
 
-  const isOther = !['en', 'hi'].includes(lang.code);
 
   return (
     <>
@@ -128,21 +69,20 @@ export default function LoginScreen({ onLogin }) {
             {/* 3-option Language Toggle: English | हिंदी | Other */}
             <div className="flex justify-center mt-5">
               <div className="flex bg-white/10 border border-white/20 rounded-2xl overflow-hidden">
-                {/* English */}
                 <button
                   onClick={() => handleSelectLang({ code: 'en', name: 'English' })}
-                  className={`px-4 py-2 text-sm font-bold transition-colors ${lang.code === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                  className={`px-4 py-2 text-sm font-bold transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                   English
                 </button>
 
                 {/* Hindi */}
                 <button
                   onClick={() => handleSelectLang({ code: 'hi', name: 'हिंदी' })}
-                  className={`px-4 py-2 text-sm font-bold border-x border-white/20 transition-colors ${lang.code === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                  className={`px-4 py-2 text-sm font-bold border-x border-white/20 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                   हिंदी
                 </button>
 
-                {/* Other — all Indian languages */}
+                {/* Other */}
                 <button
                   onClick={() => setShowLangModal(true)}
                   className={`px-4 py-2 text-sm font-bold flex items-center gap-1.5 transition-colors ${isOther ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
