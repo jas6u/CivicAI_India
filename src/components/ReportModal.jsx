@@ -1,19 +1,9 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Image, Video, Mic, Loader2, Bot, CheckCircle, Send, AlertTriangle, Globe, Lock, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AI_ANALYSIS_RESULTS } from '../data/mockData';
+import { analyzeImageWithGemini } from '../utils/gemini';
 
-// Call backend Gemini Vision endpoint
-async function analyzeWithGemini(imageBase64) {
-  const res = await fetch('/api/analyze', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ imageBase64 }),
-  });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.message || 'Analysis failed');
-  return data;
-}
+
 
 const STEPS = ['upload', 'scanning', 'result', 'success'];
 
@@ -35,12 +25,12 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
       setPreview(imageBase64);
       setStep('scanning');
       try {
-        const result = await analyzeWithGemini(imageBase64);
+        const result = await analyzeImageWithGemini(imageBase64);
         setAiResult(result);
         setTitle(result.issue);
-      } catch {
-        // Fallback to demo result if server unreachable
-        const fallback = { issue: 'Pothole / Road Damage Detected', authority: 'BBMP', scope: 'General Neighborhood', severity: 'High', confidence: 94, description: 'Issue detected from uploaded image.' };
+      } catch (err) {
+        console.error('Gemini error:', err);
+        const fallback = { issue: 'Civic Issue Reported', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue detected from uploaded image.' };
         setAiResult(fallback);
         setTitle(fallback.issue);
       }
@@ -134,10 +124,10 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                 <button onClick={async () => {
                   setStep('scanning');
                   try {
-                    const result = await analyzeWithGemini(null);
+                    const result = await analyzeImageWithGemini(null);
                     setAiResult(result); setTitle(result.issue);
                   } catch {
-                    const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually without image.' };
+                    const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually.' };
                     setAiResult(fallback); setTitle(fallback.issue);
                   }
                   setStep('result');
