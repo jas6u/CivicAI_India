@@ -1,12 +1,19 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import React from 'react'
 =======
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+import React from 'react'
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
@@ -29,6 +36,9 @@ class ErrorBoundary extends React.Component {
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary><App /></ErrorBoundary>
 )
+<<<<<<< HEAD
 =======
 createRoot(document.getElementById('root')).render(<App />)
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)

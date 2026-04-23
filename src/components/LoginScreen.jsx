@@ -80,6 +80,7 @@ export default function LoginScreen({ onLogin }) {
       setDemoMode(true);
       setStep('otp');
     } finally { setLoading(false); }
+<<<<<<< HEAD
 =======
       if (data.success) {
         setDemoMode(!!data.demo);
@@ -93,6 +94,8 @@ export default function LoginScreen({ onLogin }) {
       setLoading(false);
     }
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
   };
 
   const handleVerify = async () => {
@@ -104,10 +107,13 @@ export default function LoginScreen({ onLogin }) {
       setTimeout(() => { setLoading(false); if (otp === '123456' || otp.length === 6) onLogin(); else setError('Demo OTP is 123456'); }, 800);
       return;
     }
+<<<<<<< HEAD
 =======
     setLoading(true);
     setError('');
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
     try {
       const res = await fetch('/api/otp/verify', {
         method: 'POST',

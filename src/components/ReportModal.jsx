@@ -12,16 +12,16 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 =======
 import { AI_ANALYSIS_RESULTS } from '../data/mockData';
 
-// Mock Gemini AI API call simulation
-function simulateGeminiAI(file) {
-  return new Promise((resolve) => {
-    // Simulate 2-second AI processing delay (the "magic" for hackathon)
-    setTimeout(() => {
-      const results = Object.values(AI_ANALYSIS_RESULTS);
-      const result = results[Math.floor(Math.random() * (results.length - 1))]; // exclude default
-      resolve(result);
-    }, 2200);
+// Call backend Gemini Vision endpoint
+async function analyzeWithGemini(imageBase64) {
+  const res = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageBase64 }),
   });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.message || 'Analysis failed');
+  return data;
 }
 
 const STEPS = ['upload', 'scanning', 'result', 'success'];
@@ -41,6 +41,7 @@ export default function ReportModal({ onClose, onSubmit }) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
+<<<<<<< HEAD
 <<<<<<< HEAD
       const imageBase64 = ev.target.result;
       setPreview(imageBase64);
@@ -62,6 +63,21 @@ export default function ReportModal({ onClose, onSubmit }) {
       setAiResult(result);
       setTitle(result.issue);
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+      const imageBase64 = ev.target.result;
+      setPreview(imageBase64);
+      setStep('scanning');
+      try {
+        const result = await analyzeWithGemini(imageBase64);
+        setAiResult(result);
+        setTitle(result.issue);
+      } catch {
+        // Fallback to demo result if server unreachable
+        const fallback = { issue: 'Pothole / Road Damage Detected', authority: 'BBMP', scope: 'General Neighborhood', severity: 'High', confidence: 94, description: 'Issue detected from uploaded image.' };
+        setAiResult(fallback);
+        setTitle(fallback.issue);
+      }
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
       setStep('result');
     };
     reader.readAsDataURL(file);
@@ -154,6 +170,7 @@ export default function ReportModal({ onClose, onSubmit }) {
 
                 {/* Quick Submit without media */}
 <<<<<<< HEAD
+<<<<<<< HEAD
                 <button onClick={async () => {
                   setStep('scanning');
                   try {
@@ -161,13 +178,25 @@ export default function ReportModal({ onClose, onSubmit }) {
                     setAiResult(result); setTitle(result.issue);
                   } catch {
                     const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually.' };
+=======
+                <button onClick={async () => {
+                  setStep('scanning');
+                  try {
+                    const result = await analyzeWithGemini(null);
+                    setAiResult(result); setTitle(result.issue);
+                  } catch {
+                    const fallback = { issue: 'General Civic Issue', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue reported manually without image.' };
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
                     setAiResult(fallback); setTitle(fallback.issue);
                   }
                   setStep('result');
                 }}
+<<<<<<< HEAD
 =======
                 <button onClick={() => { setStep('scanning'); simulateGeminiAI(null).then(r => { setAiResult(r); setTitle(r.issue); setStep('result'); }); }}
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
                   className="w-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs font-medium py-2 transition-colors flex items-center justify-center gap-1">
                   Skip upload, describe manually <ChevronRight size={12} />
                 </button>

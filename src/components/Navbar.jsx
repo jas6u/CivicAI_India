@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 
 
+<<<<<<< HEAD
 
 export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t }) {
   const [showLocalities, setShowLocalities] = useState(false);
@@ -39,6 +40,8 @@ const INDIAN_LANGUAGES = [
   { code: 'te', name: 'తెలుగు', english: 'Telugu', state: 'Andhra Pradesh' },
   { code: 'ur', name: 'اردو', english: 'Urdu', state: 'Multiple States' },
 ];
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 
 export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout }) {
   const [showLocalities, setShowLocalities] = useState(false);

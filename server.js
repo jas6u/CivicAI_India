@@ -7,19 +7,27 @@ import cors from 'cors';
 import axios from 'axios';
 import dotenv from 'dotenv';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { GoogleGenerativeAI } from '@google/generative-ai';
 =======
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+import { GoogleGenerativeAI } from '@google/generative-ai';
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 
 dotenv.config();
 
 const app = express();
 app.use(cors({ origin: 'http://localhost:5173' }));
 <<<<<<< HEAD
+<<<<<<< HEAD
 app.use(express.json({ limit: '20mb' }));
 =======
 app.use(express.json());
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+app.use(express.json({ limit: '20mb' }));
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 
 const PORT = process.env.PORT || 3001;
 const AUTH_KEY = process.env.MSG91_AUTH_KEY;
@@ -126,6 +134,9 @@ app.post('/api/otp/verify', async (req, res) => {
 app.get('/api/health', (_, res) => res.json({ status: 'ok', mode: AUTH_KEY === 'your_msg91_authkey_here' ? 'demo' : 'live' }));
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 // ──────────────────────────────────────────
 // POST /api/analyze
 // Body: { imageBase64: "data:image/jpeg;base64,..." }
@@ -191,6 +202,7 @@ If no civic issue is visible, set issue to "No Civic Issue Detected", authority 
   }
 });
 
+<<<<<<< HEAD
 app.listen(PORT, () => {
   console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
   console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
@@ -200,4 +212,10 @@ app.listen(PORT, () => {
   console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
   console.log(`📱 Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}\n`);
 >>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+=======
+app.listen(PORT, () => {
+  console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
+  console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
+  console.log(`🤖 AI Mode: ${process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' ? '🟡 DEMO (mock analysis)' : '🟢 LIVE (Gemini Vision)'}\n`);
+>>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 });
