@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 import React from 'react'
+=======
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+<<<<<<< HEAD
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
@@ -25,3 +29,6 @@ class ErrorBoundary extends React.Component {
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary><App /></ErrorBoundary>
 )
+=======
+createRoot(document.getElementById('root')).render(<App />)
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)

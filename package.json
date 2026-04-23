@@ -12,7 +12,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+<<<<<<< HEAD
     "@google/generative-ai": "^0.24.1",
+=======
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
     "axios": "^1.6.0",
     "clsx": "^2.1.0",
     "concurrently": "^8.2.0",

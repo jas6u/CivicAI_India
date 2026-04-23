@@ -2,11 +2,19 @@ import { useState } from 'react';
 import { CheckCircle, Clock, Upload, Shield, AlertTriangle, Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+<<<<<<< HEAD
 export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
+=======
+export default function AuthorityDashboard({ issues, onMarkSolved }) {
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
   const [filter, setFilter] = useState('All');
   const [resolutionImg, setResolutionImg] = useState({});
   const [uploading, setUploading] = useState({});
 
+<<<<<<< HEAD
+=======
+  const statuses = ['All', 'Pending', 'Verified', 'Solved'];
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
   const filtered = filter === 'All' ? issues : issues.filter(i => i.status === filter);
 
   const handleResolutionUpload = (id, e) => {
@@ -54,10 +62,17 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
       {/* Filter Bar */}
       <div className="flex gap-2">
         <Filter size={16} className="text-slate-400 mt-2 flex-shrink-0" />
+<<<<<<< HEAD
         {[['All','All'],['Pending', t.pending||'Pending'],['Verified',t.verified||'Verified'],['Solved',t.solved||'Solved']].map(([val,label]) => (
         <button key={val} onClick={() => setFilter(val)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-all ${filter === val ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
           {label}
+=======
+        {statuses.map(s => (
+          <button key={s} onClick={() => setFilter(s)}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-all ${filter === s ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
+            {s}
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
           </button>
         ))}
       </div>
@@ -81,13 +96,21 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
                     'bg-orange-50 text-orange-600 border-orange-200'}`}>
                     {issue.status === 'Solved' && <CheckCircle size={9} />}
                     {issue.status === 'Pending' && <Clock size={9} />}
+<<<<<<< HEAD
                     {issue.status === 'Pending' ? (t.pending || 'Pending') : issue.status === 'Verified' ? (t.verified || 'Verified') : (t.solved || 'Solved')}
+=======
+                    {issue.status}
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                   </span>
                 </div>
                 <h4 className="font-bold text-slate-800 dark:text-white">{issue.title}</h4>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{issue.location} · {issue.ward}</p>
                 <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 flex items-center gap-1">
+<<<<<<< HEAD
                   <AlertTriangle size={11} className="text-orange-500" /> {issue.upvotes} {t.residentsAffected || 'residents affected'} · {issue.time}
+=======
+                  <AlertTriangle size={11} className="text-orange-500" /> {issue.upvotes} residents affected · {issue.time}
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                 </p>
               </div>
 
@@ -98,8 +121,13 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
                     {/* Upload Resolution Photo */}
                     <label className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer transition-all border-2 ${uploading[issue.id] ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
                       {uploading[issue.id]
+<<<<<<< HEAD
                         ? <><div className="w-4 h-4 border-2 border-slate-300 border-t-[#1a237e] rounded-full animate-spin" /> {t.uploading || 'Uploading...'}</>
                         : <><Upload size={14} /> {t.markSolved ? t.markSolved.replace('Mark as ','') + ' Photo' : 'Add Resolution Photo'}</>}
+=======
+                        ? <><div className="w-4 h-4 border-2 border-slate-300 border-t-[#1a237e] rounded-full animate-spin" /> Uploading...</>
+                        : <><Upload size={14} /> Add Resolution Photo</>}
+>>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
                       <input type="file" className="hidden" accept="image/*" onChange={e => handleResolutionUpload(issue.id, e)} disabled={uploading[issue.id]} />
                     </label>
 
