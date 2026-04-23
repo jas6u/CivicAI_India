@@ -1,0 +1,119 @@
+import express from 'express';
+import cors from 'cors';
+import axios from 'axios';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const app = express();
+app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(express.json());
+
+const PORT = process.env.PORT || 3001;
+const AUTH_KEY = process.env.MSG91_AUTH_KEY;
+const TEMPLATE_ID = process.env.MSG91_TEMPLATE_ID;
+
+// In-memory OTP store (fine for hackathon demo)
+// In production, use Redis or a DB with expiry
+const otpStore = new Map();
+
+// ──────────────────────────────────────────
+// POST /api/otp/send
+// Body: { mobile: "9876543210" }
+// ──────────────────────────────────────────
+app.post('/api/otp/send', async (req, res) => {
+  const { mobile } = req.body;
+
+  if (!mobile || mobile.length !== 10) {
+    return res.status(400).json({ success: false, message: 'Invalid mobile number' });
+  }
+
+  // If no real API key is set, use mock OTP for demo
+  if (!AUTH_KEY || AUTH_KEY === 'your_msg91_authkey_here') {
+    const mockOtp = '123456'; // Fixed OTP for demo
+    otpStore.set(mobile, { otp: mockOtp, expiresAt: Date.now() + 5 * 60 * 1000 });
+    console.log(`[DEMO MODE] OTP for ${mobile}: ${mockOtp}`);
+    return res.json({ success: true, demo: true, message: 'Demo OTP sent (use 123456)' });
+  }
+
+  // Real MSG91 call
+  try {
+    const response = await axios.post(
+      `https://control.msg91.com/api/v5/otp`,
+      {
+        template_id: TEMPLATE_ID,
+        mobile: `91${mobile}`,
+        authkey: AUTH_KEY,
+      },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+
+    if (response.data.type === 'success') {
+      // MSG91 manages OTP internally; store a reference
+      otpStore.set(mobile, { msg91: true, expiresAt: Date.now() + 5 * 60 * 1000 });
+      return res.json({ success: true, message: 'OTP sent successfully' });
+    }
+
+    return res.status(500).json({ success: false, message: 'MSG91 error', detail: response.data });
+  } catch (err) {
+    console.error('MSG91 send error:', err.message);
+    return res.status(500).json({ success: false, message: 'Failed to send OTP' });
+  }
+});
+
+// ──────────────────────────────────────────
+// POST /api/otp/verify
+// Body: { mobile: "9876543210", otp: "123456" }
+// ──────────────────────────────────────────
+app.post('/api/otp/verify', async (req, res) => {
+  const { mobile, otp } = req.body;
+
+  if (!mobile || !otp) {
+    return res.status(400).json({ success: false, message: 'Mobile and OTP are required' });
+  }
+
+  const record = otpStore.get(mobile);
+
+  if (!record) {
+    return res.status(400).json({ success: false, message: 'No OTP requested for this number' });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    otpStore.delete(mobile);
+    return res.status(400).json({ success: false, message: 'OTP expired. Please request a new one.' });
+  }
+
+  // Demo mode — local verification
+  if (!record.msg91) {
+    if (otp === record.otp) {
+      otpStore.delete(mobile);
+      return res.json({ success: true, message: 'OTP verified successfully' });
+    }
+    return res.status(400).json({ success: false, message: 'Incorrect OTP' });
+  }
+
+  // Real MSG91 verification
+  try {
+    const response = await axios.get(
+      `https://control.msg91.com/api/v5/otp/verify?mobile=91${mobile}&otp=${otp}&authkey=${AUTH_KEY}`
+    );
+
+    if (response.data.type === 'success') {
+      otpStore.delete(mobile);
+      return res.json({ success: true, message: 'OTP verified successfully' });
+    }
+
+    return res.status(400).json({ success: false, message: 'Incorrect OTP' });
+  } catch (err) {
+    console.error('MSG91 verify error:', err.message);
+    return res.status(500).json({ success: false, message: 'Verification failed' });
+  }
+});
+
+// Health check
+app.get('/api/health', (_, res) => res.json({ status: 'ok', mode: AUTH_KEY === 'your_msg91_authkey_here' ? 'demo' : 'live' }));
+
+app.listen(PORT, () => {
+  console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
+  console.log(`📱 Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}\n`);
+});
