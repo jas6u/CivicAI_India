@@ -80,7 +80,7 @@ simplain/
 ```bash
 git clone https://github.com/your-username/simplain.git
 cd simplain
-npm install
+npm install --legacy-peer-deps  # Required due to React 19 strict peer dependencies
 ```
 
 ### 2. Configure Environment Variables
@@ -89,6 +89,7 @@ Create a `.env` file in the project root:
 
 ```env
 # Google Gemini Vision API
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_API_KEY=your_gemini_api_key_here
 
 # MSG91 OTP Service (optional — app works in demo mode without this)
@@ -134,9 +135,9 @@ The Express server (`server.js`) exposes:
 ```
 User uploads image
       ↓
-Frontend sends base64 image → POST /api/analyze
+Frontend extracts base64 data and calls Gemini API directly
       ↓
-Gemini 1.5 Flash Vision model analyzes image
+Gemini 1.5 Flash Vision model analyzes image with strict JSON schema
       ↓
 Returns structured JSON:
   {

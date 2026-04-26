@@ -17,7 +17,7 @@ const AUTHORITY_COLORS = {
   BSNL: 'bg-green-100 text-green-700 border-green-200',
 };
 
-export default function IssueCard({ issue, onUpvote, isOwner = false, t = {} }) {
+export default function IssueCard({ issue, onUpvote, t = {} }) {
   const [expanded, setExpanded] = useState(false);
   const [upvoted, setUpvoted] = useState(false);
 

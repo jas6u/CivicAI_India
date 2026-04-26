@@ -7,7 +7,6 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
   const [resolutionImg, setResolutionImg] = useState({});
   const [uploading, setUploading] = useState({});
 
-  const statuses = ['All', 'Pending', 'Verified', 'Solved'];
   const filtered = filter === 'All' ? issues : issues.filter(i => i.status === filter);
 
   const handleResolutionUpload = (id, e) => {
