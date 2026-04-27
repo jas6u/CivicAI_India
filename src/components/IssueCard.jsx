@@ -17,20 +17,13 @@ const AUTHORITY_COLORS = {
   BSNL: 'bg-green-100 text-green-700 border-green-200',
 };
 
-<<<<<<< HEAD
-export default function IssueCard({ issue, onUpvote, t = {} }) {
-=======
-export default function IssueCard({ issue, onUpvote, isOwner = false }) {
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+export default function IssueCard({ issue, onUpvote, upvoted, t = {} }) {
   const [expanded, setExpanded] = useState(false);
-  const [upvoted, setUpvoted] = useState(false);
 
   const status = STATUS_CONFIG[issue.status] || STATUS_CONFIG.Pending;
   const authClass = AUTHORITY_COLORS[issue.authority] || 'bg-slate-100 text-slate-700 border-slate-200';
 
   const handleUpvote = () => {
-    if (upvoted) return;
-    setUpvoted(true);
     onUpvote(issue.id);
   };
 
@@ -50,29 +43,17 @@ export default function IssueCard({ issue, onUpvote, isOwner = false }) {
 
           {issue.aiVerified && (
             <span className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full border bg-indigo-50 text-indigo-600 border-indigo-200 flex items-center gap-1">
-<<<<<<< HEAD
               <Bot size={9} /> {t.aiVerified || 'Verified by AI'}
-=======
-              <Bot size={9} /> Verified by AI
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
             </span>
           )}
 
           {issue.category === 'Personal' ? (
             <span className="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
-<<<<<<< HEAD
               <Lock size={9} /> {t.private || 'Private'}
             </span>
           ) : (
             <span className="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
               <Globe size={9} /> {t.community || 'Community'}
-=======
-              <Lock size={9} /> Private
-            </span>
-          ) : (
-            <span className="text-[10px] font-bold uppercase px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-              <Globe size={9} /> Community
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
             </span>
           )}
 
@@ -122,11 +103,7 @@ export default function IssueCard({ issue, onUpvote, isOwner = false }) {
                 : 'bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'
             }`}>
             <ThumbsUp size={13} className={upvoted ? 'fill-white' : ''} />
-<<<<<<< HEAD
-            {issue.upvotes + (upvoted ? 1 : 0)} {t.upvote || ''}
-=======
-            {issue.upvotes + (upvoted ? 1 : 0)}
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
+            {issue.upvotes} {t.upvote || ''}
           </button>
 
           {issue.reportedBy && (
@@ -135,11 +112,7 @@ export default function IssueCard({ issue, onUpvote, isOwner = false }) {
 
           <button onClick={() => setExpanded(!expanded)}
             className="ml-auto flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-[#1a237e] dark:hover:text-blue-400 transition-colors">
-<<<<<<< HEAD
             {expanded ? <><ChevronUp size={14} /> Less</> : <><ChevronDown size={14} /> {t.comments || 'Details'}</>}
-=======
-            {expanded ? <><ChevronUp size={14} /> Less</> : <><ChevronDown size={14} /> Details</>}
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
           </button>
         </div>
 
