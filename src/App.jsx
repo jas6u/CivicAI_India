@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import LoginScreen from './components/LoginScreen';
 import Navbar from './components/Navbar';
@@ -11,7 +11,30 @@ import { getT } from './data/translations';
 import { Filter, Map, List, Bot } from 'lucide-react';
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(() => {
+    return localStorage.getItem('civic_logged_in') === 'true';
+  });
+
+  const handleLogin = () => {
+    localStorage.setItem('civic_logged_in', 'true');
+    setLoggedIn(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('civic_logged_in');
+    setLoggedIn(false);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Clear storage on Ctrl+Shift+R (or Cmd+Shift+R on Mac)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
+        localStorage.removeItem('civic_logged_in');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
   const [dark, setDark] = useState(false);
   const [langCode, setLangCode] = useState('en');
   const [locality, setLocality] = useState(LOCALITIES[0]);
@@ -26,7 +49,7 @@ export default function App() {
   if (dark) document.documentElement.classList.add('dark');
   else document.documentElement.classList.remove('dark');
 
-  if (!loggedIn) return <LoginScreen onLogin={() => setLoggedIn(true)} langCode={langCode} setLangCode={setLangCode} />;
+  if (!loggedIn) return <LoginScreen onLogin={handleLogin} langCode={langCode} setLangCode={setLangCode} />;
 
   const handleUpvote = (id) =>
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));
@@ -74,7 +97,7 @@ export default function App() {
         dark={dark} setDark={setDark}
         view={view} setView={setView}
         onReport={() => setShowModal(true)}
-        onLogout={() => setLoggedIn(false)}
+        onLogout={handleLogout}
         langCode={langCode} setLangCode={setLangCode} t={t}
       />
 
@@ -168,7 +191,7 @@ export default function App() {
 
               {feedIssues.length > 0 ? (
                 feedIssues.map(issue => (
-                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} isOwner={issue.reportedBy === 'You'} t={t} />
+                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} t={t} />
                 ))
               ) : (
                 <div className="text-center py-20 text-slate-400 dark:text-slate-500">

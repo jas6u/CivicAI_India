@@ -12,7 +12,7 @@ Respond ONLY with raw JSON (no markdown fences, no explanation):
   "authority": "BBMP / BESCOM / BWSSB / PWD / Traffic Police / BSNL / N/A",
   "scope": "General Neighborhood OR Personal/Residential",
   "severity": "Low OR Medium OR High OR Critical",
-  "confidence": <integer 70-99>,
+  "confidence": 95,
   "description": "One sentence describing what is visible"
 }
 
@@ -27,7 +27,10 @@ export async function analyzeImageWithGemini(imageBase64) {
 
   try {
     const genAI = new GoogleGenerativeAI(API_KEY);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ 
+      model: 'gemini-1.5-flash',
+      generationConfig: { responseMimeType: 'application/json' }
+    });
 
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
     const mimeType = (imageBase64.match(/data:(image\/\w+);base64/) || [])[1] || 'image/jpeg';
@@ -38,8 +41,7 @@ export async function analyzeImageWithGemini(imageBase64) {
     ]);
 
     const text = result.response.text().trim();
-    const clean = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    const parsed = JSON.parse(clean);
+    const parsed = JSON.parse(text);
     return parsed;
   } catch (err) {
     console.error('[Gemini]', err.message);

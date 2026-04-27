@@ -196,7 +196,7 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
                     { code: 'bn', name: 'বাংলা', english: 'Bengali' },
                   ].map(l => (
                     <button key={l.code} onClick={() => handleSelectLang(l)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${lang.code === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
                       {l.name}
                     </button>
                   ))}
@@ -214,16 +214,16 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
                   <div className="grid grid-cols-2 gap-2">
                     {filteredLangs.map(l => (
                       <button key={l.code} onClick={() => handleSelectLang(l)}
-                        className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all group ${lang.code === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-100 dark:border-slate-700 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
+                        className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all group ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-100 dark:border-slate-700 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
                         <div>
-                          <div className={`text-base font-bold leading-none ${lang.code === l.code ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
+                          <div className={`text-base font-bold leading-none ${langCode === l.code ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
                             {l.name}
                           </div>
-                          <div className={`text-[11px] mt-0.5 ${lang.code === l.code ? 'text-blue-200' : 'text-slate-400 dark:text-slate-500'}`}>
+                          <div className={`text-[11px] mt-0.5 ${langCode === l.code ? 'text-blue-200' : 'text-slate-400 dark:text-slate-500'}`}>
                             {l.english}
                           </div>
                         </div>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${lang.code === l.code ? 'bg-white/20 text-blue-200' : 'bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-400'}`}>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${langCode === l.code ? 'bg-white/20 text-blue-200' : 'bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-400'}`}>
                           {l.state}
                         </span>
                       </button>
