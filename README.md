@@ -116,7 +116,7 @@ npm run dev      # Vite frontend on :5173
 
 ---
 
-## 🔌 API Endpoints
+## 🔌 API Endpoint
 
 The Express server (`server.js`) exposes:
 
