@@ -1,33 +1,15 @@
-<<<<<<< HEAD
-/* eslint-env node */
-=======
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
 import express from 'express';
 import cors from 'cors';
 import axios from 'axios';
 import dotenv from 'dotenv';
-<<<<<<< HEAD
-<<<<<<< HEAD
 import { GoogleGenerativeAI } from '@google/generative-ai';
-=======
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
-=======
-import { GoogleGenerativeAI } from '@google/generative-ai';
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
+import rateLimit from 'express-rate-limit';
 
 dotenv.config();
 
 const app = express();
-app.use(cors({ origin: 'http://localhost:5173' }));
-<<<<<<< HEAD
-<<<<<<< HEAD
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '20mb' }));
-=======
-app.use(express.json());
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
-=======
-app.use(express.json({ limit: '20mb' }));
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 
 const PORT = process.env.PORT || 3001;
 const AUTH_KEY = process.env.MSG91_AUTH_KEY;
@@ -37,21 +19,27 @@ const TEMPLATE_ID = process.env.MSG91_TEMPLATE_ID;
 // In production, use Redis or a DB with expiry
 const otpStore = new Map();
 
+const otpLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: { success: false, message: 'Too many requests from this IP, please try again after 5 minutes' },
+});
+
 // ──────────────────────────────────────────
 // POST /api/otp/send
 // Body: { mobile: "9876543210" }
 // ──────────────────────────────────────────
-app.post('/api/otp/send', async (req, res) => {
+app.post('/api/otp/send', otpLimiter, async (req, res) => {
   const { mobile } = req.body;
 
-  if (!mobile || mobile.length !== 10) {
+  if (!mobile || !/^\d{10}$/.test(mobile)) {
     return res.status(400).json({ success: false, message: 'Invalid mobile number' });
   }
 
   // If no real API key is set, use mock OTP for demo
   if (!AUTH_KEY || AUTH_KEY === 'your_msg91_authkey_here') {
     const mockOtp = '123456'; // Fixed OTP for demo
-    otpStore.set(mobile, { otp: mockOtp, expiresAt: Date.now() + 5 * 60 * 1000 });
+    otpStore.set(mobile, { otp: mockOtp, expiresAt: Date.now() + 5 * 60 * 1000, attempts: 0 });
     console.log(`[DEMO MODE] OTP for ${mobile}: ${mockOtp}`);
     return res.json({ success: true, demo: true, message: 'Demo OTP sent (use 123456)' });
   }
@@ -70,7 +58,7 @@ app.post('/api/otp/send', async (req, res) => {
 
     if (response.data.type === 'success') {
       // MSG91 manages OTP internally; store a reference
-      otpStore.set(mobile, { msg91: true, expiresAt: Date.now() + 5 * 60 * 1000 });
+      otpStore.set(mobile, { msg91: true, expiresAt: Date.now() + 5 * 60 * 1000, attempts: 0 });
       return res.json({ success: true, message: 'OTP sent successfully' });
     }
 
@@ -85,7 +73,7 @@ app.post('/api/otp/send', async (req, res) => {
 // POST /api/otp/verify
 // Body: { mobile: "9876543210", otp: "123456" }
 // ──────────────────────────────────────────
-app.post('/api/otp/verify', async (req, res) => {
+app.post('/api/otp/verify', otpLimiter, async (req, res) => {
   const { mobile, otp } = req.body;
 
   if (!mobile || !otp) {
@@ -102,6 +90,13 @@ app.post('/api/otp/verify', async (req, res) => {
     otpStore.delete(mobile);
     return res.status(400).json({ success: false, message: 'OTP expired. Please request a new one.' });
   }
+
+  if (record.attempts >= 5) {
+    otpStore.delete(mobile);
+    return res.status(429).json({ success: false, message: 'Too many failed attempts. Please request a new OTP.' });
+  }
+
+  record.attempts += 1;
 
   // Demo mode — local verification
   if (!record.msg91) {
@@ -133,10 +128,6 @@ app.post('/api/otp/verify', async (req, res) => {
 // Health check
 app.get('/api/health', (_, res) => res.json({ status: 'ok', mode: AUTH_KEY === 'your_msg91_authkey_here' ? 'demo' : 'live' }));
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 // ──────────────────────────────────────────
 // POST /api/analyze
 // Body: { imageBase64: "data:image/jpeg;base64,..." }
@@ -155,7 +146,8 @@ app.post('/api/analyze', async (req, res) => {
       { issue: 'Water Pipe Leakage / Sewage', authority: 'BWSSB', scope: 'General Neighborhood', severity: 'High', confidence: 96, description: 'Sewage water leaking onto road causing health hazard and property damage.' },
     ];
     const mock = mocks[Math.floor(Math.random() * mocks.length)];
-    return setTimeout(() => res.json({ success: true, ...mock, demo: true }), 1500);
+    setTimeout(() => res.json({ success: true, ...mock, demo: true }), 1500);
+    return;
   }
 
   if (!imageBase64) {
@@ -202,20 +194,8 @@ If no civic issue is visible, set issue to "No Civic Issue Detected", authority 
   }
 });
 
-<<<<<<< HEAD
 app.listen(PORT, () => {
   console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
   console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
   console.log(`🤖 AI Mode: ${process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' ? '🟡 DEMO (mock analysis)' : '🟢 LIVE (Gemini Vision)'}\n`);
-=======
-app.listen(PORT, () => {
-  console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
-  console.log(`📱 Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}\n`);
->>>>>>> c3db13f (feat: initialize project with React, Vite, Tailwind CSS, and core civic issue management components)
-=======
-app.listen(PORT, () => {
-  console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
-  console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
-  console.log(`🤖 AI Mode: ${process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' ? '🟡 DEMO (mock analysis)' : '🟢 LIVE (Gemini Vision)'}\n`);
->>>>>>> 13642f1 (feat: implement primary application navigation, multi-language support, and authentication components)
 });

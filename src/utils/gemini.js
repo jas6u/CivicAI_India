@@ -3,7 +3,7 @@ export async function analyzeImageWithGemini(imageBase64) {
   const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
   // No API key — use smart mock
-  if (!API_KEY || API_KEY === 'your_gemini_api_key_here') {
+  if (!imageBase64 || !API_KEY || API_KEY === 'your_gemini_api_key_here') {
     return mockAnalysis();
   }
 
@@ -65,5 +65,4 @@ function mockAnalysis() {
     ];
     setTimeout(() => resolve(mocks[Math.floor(Math.random() * mocks.length)]), 1800);
   });
-}
 }

@@ -3,7 +3,7 @@ import { X, Upload, Image, Video, Mic, Loader2, Bot, CheckCircle, Send, AlertTri
 import { motion, AnimatePresence } from 'framer-motion';
 import { analyzeImageWithGemini } from '../utils/gemini';
 
-const STEPS = ['upload', 'scanning', 'result', 'success'];
+const STEPS = ['upload', 'scanning', 'result', 'forwarding', 'success'];
 
 export default function ReportModal({ onClose, onSubmit, t = {} }) {
   const [step, setStep] = useState('upload');
@@ -37,11 +37,16 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = () => {
-    setStep('success');
+  const handleSubmit = async () => {
+    setStep('forwarding');
+    
+    // Simulate network delay for "sending to authority"
     setTimeout(() => {
-      onSubmit({ title, aiResult, visibility });
-      onClose();
+      setStep('success');
+      setTimeout(() => {
+        onSubmit({ title, aiResult, visibility });
+        onClose();
+      }, 2500);
     }, 2000);
   };
 
@@ -235,6 +240,30 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                   className="w-full bg-[#1a237e] hover:bg-[#1565c0] text-white py-3.5 rounded-xl font-bold transition-colors shadow-lg flex items-center justify-center gap-2">
                   <Send size={16} /> Submit Report to {aiResult.authority}
                 </button>
+              </motion.div>
+            )}
+
+            {/* STEP 3.5: Forwarding to Authority */}
+            {step === 'forwarding' && (
+              <motion.div key="forwarding" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-12 space-y-6 flex flex-col items-center justify-center">
+                <div className="relative w-24 h-24">
+                  {/* Pulsing rings */}
+                  <motion.div className="absolute inset-0 bg-[#1a237e]/10 dark:bg-blue-400/10 rounded-full"
+                    animate={{ scale: [1, 1.5, 2], opacity: [0.8, 0.4, 0] }} transition={{ duration: 1.5, repeat: Infinity }} />
+                  <motion.div className="absolute inset-0 bg-[#1a237e]/20 dark:bg-blue-400/20 rounded-full"
+                    animate={{ scale: [1, 1.2, 1.5], opacity: [0.8, 0.2, 0] }} transition={{ duration: 1.5, delay: 0.2, repeat: Infinity }} />
+                  
+                  <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-slate-800 rounded-full z-10 border border-[#1a237e]/20">
+                    <Send size={28} className="text-[#1a237e] dark:text-blue-400 animate-pulse" />
+                  </div>
+                </div>
+
+                <div className="text-center space-y-1">
+                  <h3 className="font-extrabold text-slate-800 dark:text-white">Connecting to {aiResult?.authority}...</h3>
+                  <p className="text-xs font-medium text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1">
+                    <Loader2 size={12} className="animate-spin" /> Transmitting issue coordinates securely
+                  </p>
+                </div>
               </motion.div>
             )}
 

@@ -76,9 +76,7 @@ export default function LoginScreen({ onLogin }) {
       if (data.success) { setDemoMode(!!data.demo); setStep('otp'); }
       else setError(data.message || 'Failed to send OTP');
     } catch {
-      // Server not running — silently use demo mode for hackathon
-      setDemoMode(true);
-      setStep('otp');
+      setError('Network error. Is the server running?');
     } finally { setLoading(false); }
 <<<<<<< HEAD
 =======
@@ -125,9 +123,7 @@ export default function LoginScreen({ onLogin }) {
       if (data.success) onLogin();
       else setError(data.message || 'Incorrect OTP. Please try again.');
     } catch {
-      // Server not running — demo mode fallback
-      if (otp === '123456' || otp.length === 6) onLogin();
-      else setError('Demo OTP is 123456');
+      setError('Network error. Is the server running?');
     } finally { setLoading(false); }
   };
 

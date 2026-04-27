@@ -1,10 +1,10 @@
 // Mock data for CivicAI India hackathon demo
 
 export const LOCALITIES = [
-  { id: 1, name: 'Indiranagar', ward: 'Ward 76', zone: 'East Zone', city: 'Bengaluru' },
-  { id: 2, name: 'Koramangala', ward: 'Ward 68', zone: 'South Zone', city: 'Bengaluru' },
-  { id: 3, name: 'Jayanagar', ward: 'Ward 55', zone: 'South Zone', city: 'Bengaluru' },
-  { id: 4, name: 'Whitefield', ward: 'Ward 84', zone: 'East Zone', city: 'Bengaluru' },
+  { id: 1, name: 'Indiranagar', ward: 'Ward 76', zone: 'East Zone', city: 'Bengaluru', lat: 12.9716, lng: 77.6412 },
+  { id: 2, name: 'Koramangala', ward: 'Ward 68', zone: 'South Zone', city: 'Bengaluru', lat: 12.9279, lng: 77.6271 },
+  { id: 3, name: 'Jayanagar', ward: 'Ward 55', zone: 'South Zone', city: 'Bengaluru', lat: 12.9299, lng: 77.5824 },
+  { id: 4, name: 'Whitefield', ward: 'Ward 84', zone: 'East Zone', city: 'Bengaluru', lat: 12.9698, lng: 77.7499 },
 ];
 
 export const AUTHORITIES = {
@@ -20,7 +20,7 @@ export const MOCK_ISSUES = [
   {
     id: 1, title: 'Deep Pothole Near Junction',
     description: 'A large pothole near the 100ft road junction is causing accidents. Multiple two-wheelers have fallen.',
-    category: 'General', authority: 'BBMP', issueType: 'Pothole',
+    category: 'Community', authority: 'BBMP', issueType: 'Pothole',
     location: 'Indiranagar 100ft Rd', locality: 'Indiranagar', ward: 'Ward 76',
     lat: 12.9716, lng: 77.6412,
     upvotes: 147, status: 'Verified', aiVerified: true,
@@ -30,7 +30,7 @@ export const MOCK_ISSUES = [
   {
     id: 2, title: 'Street Light Outage — 3rd Cross',
     description: 'Entire 3rd cross has no street lights since 3 days. Very unsafe at night.',
-    category: 'General', authority: 'BESCOM', issueType: 'Street Light',
+    category: 'Community', authority: 'BESCOM', issueType: 'Street Light',
     location: '3rd Cross, Indiranagar', locality: 'Indiranagar', ward: 'Ward 76',
     lat: 12.9718, lng: 77.6408,
     upvotes: 38, status: 'Pending', aiVerified: true,
@@ -52,7 +52,7 @@ export const MOCK_ISSUES = [
   {
     id: 4, title: 'Sewage Water on Main Road',
     description: 'Sewage line broken near the park. Foul smell and health risk for children.',
-    category: 'General', authority: 'BWSSB', issueType: 'Sewage',
+    category: 'Community', authority: 'BWSSB', issueType: 'Sewage',
     location: 'Park Rd, Indiranagar', locality: 'Indiranagar', ward: 'Ward 76',
     lat: 12.9714, lng: 77.6416,
     upvotes: 92, status: 'Solved', aiVerified: true,
@@ -64,7 +64,7 @@ export const MOCK_ISSUES = [
   {
     id: 5, title: 'Traffic Signal Not Working',
     description: 'Signal at the main junction has been blinking red since morning rush hour.',
-    category: 'General', authority: 'Traffic', issueType: 'Signal',
+    category: 'Community', authority: 'Traffic', issueType: 'Signal',
     location: '100ft & CMH Rd Junction', locality: 'Indiranagar', ward: 'Ward 76',
     lat: 12.9720, lng: 77.6410,
     upvotes: 201, status: 'Verified', aiVerified: true,

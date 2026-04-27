@@ -28,7 +28,7 @@ const STATUS_ICONS = {
 };
 
 export default function MapPanel({ issues, locality, dark }) {
-  const center = [12.9716, 77.6412];
+  const center = [locality.lat || 12.9716, locality.lng || 77.6412];
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
