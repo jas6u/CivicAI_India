@@ -8,12 +8,15 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
   const [showLocalities, setShowLocalities] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [langSearch, setLangSearch] = useState('');
+  const [showNotifications, setShowNotifications] = useState(false);
 
   // Close dropdowns on outside click
   const localityRef = useRef();
+  const notifRef = useRef();
   useEffect(() => {
     const handler = (e) => {
       if (localityRef.current && !localityRef.current.contains(e.target)) setShowLocalities(false);
+      if (notifRef.current && !notifRef.current.contains(e.target)) setShowNotifications(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -115,10 +118,49 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
             </button>
 
             {/* Notification */}
-            <button className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
-              <Bell size={18} className="text-blue-200" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
-            </button>
+            <div className="relative" ref={notifRef}>
+              <button onClick={() => setShowNotifications(!showNotifications)} className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
+                <Bell size={18} className="text-blue-200" />
+                {/* Red dot if there are unread notifications */}
+                <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
+              </button>
+
+              {/* Notification Dropdown */}
+              <AnimatePresence>
+                {showNotifications && (
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+                    className="absolute top-full mt-2 right-0 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 py-2 w-80 z-50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+                      <h3 className="font-bold text-slate-800 dark:text-white">Notifications</h3>
+                      <button className="text-[10px] font-bold text-[#1a237e] dark:text-blue-400 hover:underline">Mark all as read</button>
+                    </div>
+                    <div className="max-h-80 overflow-y-auto">
+                      {[
+                        { id: 1, title: 'Issue Resolved', msg: 'The pothole you reported has been fixed.', time: '2h ago', unread: true },
+                        { id: 2, title: 'AI Verification', msg: 'Your recent report was verified by CivicAI.', time: '1d ago', unread: false },
+                        { id: 3, title: 'Local Alert', msg: 'Scheduled power outage in your area tomorrow.', time: '2d ago', unread: false },
+                      ].map(n => (
+                        <div key={n.id} className={`px-4 py-3 border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${n.unread ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
+                          <div className="flex justify-between items-start mb-1">
+                            <p className={`text-sm font-bold ${n.unread ? 'text-[#1a237e] dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}`}>
+                              {n.unread && <span className="inline-block w-1.5 h-1.5 bg-orange-500 rounded-full mr-2 mb-0.5" />}
+                              {n.title}
+                            </p>
+                            <span className="text-[10px] text-slate-400 whitespace-nowrap ml-2">{n.time}</span>
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">{n.msg}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="p-2 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 text-center">
+                      <button className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#1a237e] dark:hover:text-blue-400">
+                        View All
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Report Button */}
             <button onClick={onReport}
