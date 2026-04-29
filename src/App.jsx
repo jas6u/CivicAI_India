@@ -54,6 +54,9 @@ export default function App() {
   const handleUpvote = (id) =>
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));
 
+  const handleDownvote = (id) =>
+    setIssues(prev => prev.map(i => i.id === id ? { ...i, downvotes: (i.downvotes || 0) + 1 } : i));
+
   const handleNewReport = ({ title, aiResult, visibility }) => {
     const newIssue = {
       id: Date.now(),
@@ -68,6 +71,7 @@ export default function App() {
       lat: 12.9716 + (Math.random() - 0.5) * 0.01,
       lng: 77.6412 + (Math.random() - 0.5) * 0.01,
       upvotes: 1,
+      downvotes: 0,
       status: 'Pending',
       aiVerified: true,
       time: 'Just now',
@@ -191,7 +195,7 @@ export default function App() {
 
               {feedIssues.length > 0 ? (
                 feedIssues.map(issue => (
-                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} t={t} />
+                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} onDownvote={handleDownvote} t={t} />
                 ))
               ) : (
                 <div className="text-center py-20 text-slate-400 dark:text-slate-500">

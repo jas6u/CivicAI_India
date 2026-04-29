@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, ThumbsUp, Lock, Globe, CheckCircle, ChevronDown, ChevronUp, Bot, Clock } from 'lucide-react';
+import { MapPin, ThumbsUp, ThumbsDown, Lock, Globe, CheckCircle, ChevronDown, ChevronUp, Bot, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const STATUS_CONFIG = {
@@ -17,7 +17,7 @@ const AUTHORITY_COLORS = {
   BSNL: 'bg-green-100 text-green-700 border-green-200',
 };
 
-export default function IssueCard({ issue, onUpvote, upvoted, t = {} }) {
+export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvoted, t = {} }) {
   const [expanded, setExpanded] = useState(false);
 
   const status = STATUS_CONFIG[issue.status] || STATUS_CONFIG.Pending;
@@ -25,6 +25,10 @@ export default function IssueCard({ issue, onUpvote, upvoted, t = {} }) {
 
   const handleUpvote = () => {
     onUpvote(issue.id);
+  };
+
+  const handleDownvote = () => {
+    if (onDownvote) onDownvote(issue.id);
   };
 
   return (
@@ -104,6 +108,16 @@ export default function IssueCard({ issue, onUpvote, upvoted, t = {} }) {
             }`}>
             <ThumbsUp size={13} className={upvoted ? 'fill-white' : ''} />
             {issue.upvotes} {t.upvote || ''}
+          </button>
+
+          <button onClick={handleDownvote}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold border transition-all ${
+              downvoted
+                ? 'bg-red-600 text-white border-red-600 shadow-md'
+                : 'bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-red-600 hover:text-red-600'
+            }`}>
+            <ThumbsDown size={13} className={downvoted ? 'fill-white' : ''} />
+            {issue.downvotes || 0} {t.downvote || ''}
           </button>
 
           {issue.reportedBy && (
