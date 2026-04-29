@@ -157,7 +157,7 @@ app.post('/api/analyze', async (req, res) => {
 
   try {
     const genAI = new GoogleGenerativeAI(GEMINI_KEY);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
 
     // Strip data URL prefix to get raw base64
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');

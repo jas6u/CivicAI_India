@@ -57,7 +57,7 @@ export default function App() {
   ]);
   useEffect(() => {
     if (loggedIn) {
-      axios.get('http://localhost:3001/api/issues')
+      axios.get('/api/issues')
         .then(res => setIssues(res.data.issues || []))
         .catch(console.error);
     }
@@ -74,12 +74,12 @@ export default function App() {
 
   const handleUpvote = (id) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));
-    axios.put(`http://localhost:3001/api/issues/${id}/upvote`).catch(console.error);
+    axios.put(`/api/issues/${id}/upvote`).catch(console.error);
   };
 
   const handleDownvote = (id) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, downvotes: (i.downvotes || 0) + 1 } : i));
-    axios.put(`http://localhost:3001/api/issues/${id}/downvote`).catch(console.error);
+    axios.put(`/api/issues/${id}/downvote`).catch(console.error);
   };
 
   const handleNewReport = ({ title, aiResult, visibility, imageBase64 }) => {
@@ -100,7 +100,7 @@ export default function App() {
       reportedBy: 'You',
       image: imageBase64 || null,
     };
-    axios.post('http://localhost:3001/api/issues', newIssueData)
+    axios.post('/api/issues', newIssueData)
       .then(res => {
         setIssues(prev => [res.data.issue, ...prev]);
         setNotifications(prev => [{
@@ -119,7 +119,7 @@ export default function App() {
     setIssues(prev => prev.map(i =>
       i.id === id ? { ...i, status: 'Solved', afterImg: resolutionImg, beforeImg: i.image || i.beforeImg } : i
     ));
-    axios.put(`http://localhost:3001/api/issues/${id}/solve`, { afterImg: resolutionImg, beforeImg: issue?.image || issue?.beforeImg })
+    axios.put(`/api/issues/${id}/solve`, { afterImg: resolutionImg, beforeImg: issue?.image || issue?.beforeImg })
       .then(() => {
         setNotifications(prev => [{
           id: Date.now(),

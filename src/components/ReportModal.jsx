@@ -28,7 +28,8 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
         setTitle(result.issue);
       } catch (err) {
         console.error('Gemini error:', err);
-        const fallback = { issue: 'Civic Issue Reported', authority: 'BBMP', scope: 'General Neighborhood', severity: 'Medium', confidence: 85, description: 'Issue detected from uploaded image.' };
+        const errorText = err.message || 'Could not reach Gemini AI';
+        const fallback = { issue: 'AI Connection Failed', authority: 'Error', scope: errorText.substring(0, 40), severity: 'Low', confidence: 0, description: errorText };
         setAiResult(fallback);
         setTitle(fallback.issue);
       }

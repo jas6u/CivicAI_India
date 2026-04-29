@@ -87,6 +87,36 @@ export const MOCK_ISSUES = [
     time: '30 minutes ago', reportedBy: 'Vikram N.',
     image: null,
   },
+  {
+    id: 6, title: 'Broken Footpath Near Metro',
+    description: 'The footpath tiles are completely broken, forcing pedestrians to walk on the busy road.',
+    category: 'Community', authority: 'BBMP', issueType: 'Footpath',
+    location: 'Near Metro Station Pillar 45', locality: 'Indiranagar', ward: 'Ward 76',
+    lat: 12.9780, lng: 77.6385,
+    upvotes: 56, downvotes: 1, status: 'Open', aiVerified: true,
+    time: '4 hours ago', reportedBy: 'Neha R.',
+    image: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=400&auto=format',
+  },
+  {
+    id: 7, title: 'Hanging Live Electrical Wire',
+    description: 'A live wire is hanging dangerously low near the school gate. Needs immediate attention!',
+    category: 'Community', authority: 'BESCOM', issueType: 'Electric Pole',
+    location: 'St. Marys School Road', locality: 'Koramangala', ward: 'Ward 68',
+    lat: 12.9300, lng: 77.6250,
+    upvotes: 312, downvotes: 0, status: 'Open', aiVerified: true,
+    time: '1 hour ago', reportedBy: 'Ramesh K.',
+    image: null,
+  },
+  {
+    id: 8, title: 'Water Supply Pipeline Leak',
+    description: 'Fresh water has been leaking from the main pipeline since yesterday evening. Thousands of liters wasted.',
+    category: 'Community', authority: 'BWSSB', issueType: 'Water Pipe',
+    location: 'Main Market Road', locality: 'Jayanagar', ward: 'Ward 55',
+    lat: 12.9310, lng: 77.5830,
+    upvotes: 89, downvotes: 3, status: 'Verified', aiVerified: true,
+    time: '12 hours ago', reportedBy: 'Suresh B.',
+    image: 'https://images.unsplash.com/photo-1542013936693-884638332954?w=400&auto=format',
+  },
 ];
 
 export const AI_ANALYSIS_RESULTS = {

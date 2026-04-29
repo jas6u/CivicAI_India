@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicAI India - Project Flowcharts</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'base',
+            themeVariables: { 
+                primaryColor: '#f8fafc', 
+                lineColor: '#1a237e', 
+                textColor: '#1e293b',
+                fontFamily: 'sans-serif'
+            }
+        });
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; max-width: 1200px; margin: 0 auto; background-color: #f1f5f9;}
+        h1 { text-align: center; color: #0f172a; margin-top: 40px;}
+        p { text-align: center; color: #64748b; margin-bottom: 30px;}
+        .mermaid { display: flex; justify-content: center; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 50px; overflow-x: auto;}
+        hr { border: 0; height: 1px; background: #cbd5e1; margin: 50px 0; }
+    </style>
+</head>
+<body>
+    <h1>CivicAI India - Architecture Flowchart</h1>
+    <p>Shows how the Frontend, Backend, Database, and APIs communicate.</p>
+    <div class="mermaid">
+        flowchart TD
+            %% User Actions
+            User(["User / Citizen"])
+            
+            %% Frontend Components
+            subgraph Frontend ["React Frontend (Vite)"]
+                direction LR
+                UI["Web UI / Map Interface"]
+                Auth["OTP Authentication"]
+                Report["Issue Reporting Form"]
+                Feed["Issue Feed & Map View"]
+            end
+
+            %% Backend Server
+            subgraph Backend ["Express.js Backend"]
+                direction LR
+                API_OTP["/api/otp/*"]
+                API_AI["/api/analyze"]
+                API_DB["/api/issues/*"]
+            end
+
+            %% External Services
+            subgraph External ["External APIs"]
+                direction LR
+                MSG91["MSG91 OTP Service"]
+                Gemini["Google Gemini Vision AI"]
+            end
+
+            %% Database
+            subgraph Database ["Local Database"]
+                MySQL[("MySQL: civicai_db")]
+            end
+
+            %% Connections
+            User -->|"Interacts with"| UI
+            UI -->|"1. Login/Verify"| Auth
+            UI -->|"2. Report Issue"| Report
+            UI -->|"3. View/Vote Issues"| Feed
+
+            %% Auth Flow
+            Auth -->|"Request/Verify OTP"| API_OTP
+            API_OTP <-->|"SMS API"| MSG91
+
+            %% AI Flow
+            Report -->|"Upload Image Base64"| API_AI
+            API_AI <-->|"Vision Analysis"| Gemini
+            API_AI -.->|"Auto-fills Issue Details"| Report
+            
+            %% Database Flow
+            Report -->|"Submit Issue Data"| API_DB
+            Feed -->|"Fetch / Upvote / Solve"| API_DB
+
+            API_DB <-->|"Read/Write"| MySQL
+    </div>
+
+    <hr>
+
+    <h1>Issue Lifecycle Flowchart</h1>
+    <p>Shows the lifecycle of an issue from photo upload to resolution.</p>
+    <div class="mermaid">
+        flowchart TD
+            %% User Actions
+            Start(["User Reports Issue"])
+            TakePic["Uploads Photo of Issue"]
+            ReviewForm["Reviews & Edits Pre-filled Form"]
+            Submit["Submits Issue to Platform"]
+
+            %% Backend/AI Actions
+            Analyze{"Google Gemini Vision AI"}
+            ExtractInfo["Extracts: Title, Authority, Severity, Description"]
+            SaveDB[("Save to MySQL Database")]
+            
+            %% Community Actions
+            Feed["Displayed on Feed & Map"]
+            VoteUp["Community Upvotes"]
+            VoteDown["Community Downvotes"]
+            
+            %% Resolution
+            Solve["Issue Marked as Solved"]
+            UploadAfter["Upload 'After' Photo"]
+            Resolved(["Issue Resolved"])
+
+            %% The Flow
+            Start --> TakePic
+            TakePic -->|"Base64 Image"| Analyze
+            
+            Analyze -->|"Success (Confidence > 70%)"| ExtractInfo
+            Analyze -->|"Mock/Demo Fallback"| ExtractInfo
+            
+            ExtractInfo -->|"Auto-fills"| ReviewForm
+            ReviewForm --> Submit
+            
+            Submit -->|"POST /api/issues"| SaveDB
+            SaveDB --> Feed
+            
+            Feed -->|"PUT /api/issues/:id/upvote"| VoteUp
+            Feed -->|"PUT /api/issues/:id/downvote"| VoteDown
+            
+            VoteUp --> Feed
+            VoteDown --> Feed
+            
+            Feed -->|"Authority Action / Fix"| Solve
+            Solve -->|"PUT /api/issues/:id/solve"| UploadAfter
+            UploadAfter --> SaveDB
+            SaveDB --> Resolved
+            
+            %% Styling
+            classDef ai fill:#e1bee7,stroke:#8e24aa,stroke-width:2px;
+            classDef db fill:#bbdefb,stroke:#1e88e5,stroke-width:2px;
+            classDef endNode fill:#c8e6c9,stroke:#43a047,stroke-width:2px;
+            
+            class Analyze ai;
+            class SaveDB db;
+            class Resolved endNode;
+    </div>
+</body>
+</html>
