@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { AnimatePresence } from 'framer-motion';
 import LoginScreen from './components/LoginScreen';
 import Navbar from './components/Navbar';
@@ -6,7 +7,7 @@ import IssueCard from './components/IssueCard';
 import ReportModal from './components/ReportModal';
 import MapPanel from './components/MapPanel';
 import AuthorityDashboard from './components/AuthorityDashboard';
-import { MOCK_ISSUES, LOCALITIES } from './data/mockData';
+import { LOCALITIES } from './data/mockData';
 import { getT } from './data/translations';
 import { Filter, Map, List, Bot } from 'lucide-react';
 
@@ -14,15 +15,24 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => {
     return localStorage.getItem('civic_logged_in') === 'true';
   });
+  const [userRole, setUserRole] = useState(() => {
+    return localStorage.getItem('civic_role') || 'citizen';
+  });
 
-  const handleLogin = () => {
+  const handleLogin = (role = 'citizen') => {
     localStorage.setItem('civic_logged_in', 'true');
+    localStorage.setItem('civic_role', role);
     setLoggedIn(true);
+    setUserRole(role);
+    setView(role === 'authority' ? 'authority' : 'citizen');
   };
 
   const handleLogout = () => {
     localStorage.removeItem('civic_logged_in');
+    localStorage.removeItem('civic_role');
     setLoggedIn(false);
+    setUserRole('citizen');
+    setView('citizen');
   };
 
   useEffect(() => {
@@ -38,9 +48,20 @@ export default function App() {
   const [dark, setDark] = useState(false);
   const [langCode, setLangCode] = useState('en');
   const [locality, setLocality] = useState(LOCALITIES[0]);
-  const [view, setView] = useState('citizen');
+  const [view, setView] = useState(userRole === 'authority' ? 'authority' : 'citizen');
   const [showModal, setShowModal] = useState(false);
-  const [issues, setIssues] = useState(MOCK_ISSUES);
+  const [issues, setIssues] = useState([]);
+  const [notifications, setNotifications] = useState([
+    { id: 1, title: 'Welcome to CivicAI', msg: 'Start reporting issues in your locality.', time: 'Just now', unread: true },
+    { id: 2, title: 'AI Verification', msg: 'Your recent reports will be verified by CivicAI.', time: '1d ago', unread: false }
+  ]);
+  useEffect(() => {
+    if (loggedIn) {
+      axios.get('http://localhost:3001/api/issues')
+        .then(res => setIssues(res.data.issues || []))
+        .catch(console.error);
+    }
+  }, [loggedIn]);
   const [feedFilter, setFeedFilter] = useState('All');
   const [showMap, setShowMap] = useState(true);
   const t = getT(langCode);
@@ -51,15 +72,18 @@ export default function App() {
 
   if (!loggedIn) return <LoginScreen onLogin={handleLogin} langCode={langCode} setLangCode={setLangCode} />;
 
-  const handleUpvote = (id) =>
+  const handleUpvote = (id) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));
+    axios.put(`http://localhost:3001/api/issues/${id}/upvote`).catch(console.error);
+  };
 
-  const handleDownvote = (id) =>
+  const handleDownvote = (id) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, downvotes: (i.downvotes || 0) + 1 } : i));
+    axios.put(`http://localhost:3001/api/issues/${id}/downvote`).catch(console.error);
+  };
 
-  const handleNewReport = ({ title, aiResult, visibility }) => {
-    const newIssue = {
-      id: Date.now(),
+  const handleNewReport = ({ title, aiResult, visibility, imageBase64 }) => {
+    const newIssueData = {
       title,
       description: 'Reported via CivicAI India mobile app.',
       category: visibility,
@@ -70,21 +94,42 @@ export default function App() {
       ward: locality.ward,
       lat: 12.9716 + (Math.random() - 0.5) * 0.01,
       lng: 77.6412 + (Math.random() - 0.5) * 0.01,
-      upvotes: 1,
-      downvotes: 0,
       status: 'Pending',
       aiVerified: true,
       time: 'Just now',
       reportedBy: 'You',
-      image: null,
+      image: imageBase64 || null,
     };
-    setIssues(prev => [newIssue, ...prev]);
+    axios.post('http://localhost:3001/api/issues', newIssueData)
+      .then(res => {
+        setIssues(prev => [res.data.issue, ...prev]);
+        setNotifications(prev => [{
+          id: Date.now(),
+          title: 'New Issue Reported',
+          msg: `A new ${newIssueData.issueType} was reported in ${newIssueData.locality}.`,
+          time: 'Just now',
+          unread: true
+        }, ...prev]);
+      })
+      .catch(console.error);
   };
 
   const handleMarkSolved = (id, resolutionImg) => {
+    const issue = issues.find(i => i.id === id);
     setIssues(prev => prev.map(i =>
       i.id === id ? { ...i, status: 'Solved', afterImg: resolutionImg, beforeImg: i.image || i.beforeImg } : i
     ));
+    axios.put(`http://localhost:3001/api/issues/${id}/solve`, { afterImg: resolutionImg, beforeImg: issue?.image || issue?.beforeImg })
+      .then(() => {
+        setNotifications(prev => [{
+          id: Date.now(),
+          title: 'Issue Resolved',
+          msg: `The issue "${issue?.title}" has been marked as solved.`,
+          time: 'Just now',
+          unread: true
+        }, ...prev]);
+      })
+      .catch(console.error);
   };
 
   // Filter feed: hide Personal issues from others, apply status filter
@@ -97,12 +142,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
       <Navbar
+        userRole={userRole}
         locality={locality} setLocality={setLocality}
         dark={dark} setDark={setDark}
         view={view} setView={setView}
         onReport={() => setShowModal(true)}
         onLogout={handleLogout}
         langCode={langCode} setLangCode={setLangCode} t={t}
+        notifications={notifications} setNotifications={setNotifications}
       />
 
       <main className="max-w-6xl mx-auto px-4 py-6">

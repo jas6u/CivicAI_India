@@ -9,8 +9,11 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
   const currentLang = INDIAN_LANGUAGES.find(l => l.code === langCode);
 
   const [step, setStep] = useState('mobile');
+  const [role, setRole] = useState('citizen');
   const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [demoMode, setDemoMode] = useState(false);
@@ -39,7 +42,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
     setLoading(true); setError('');
     // Demo mode — any 6-digit or the magic code works
     if (demoMode) {
-      setTimeout(() => { setLoading(false); if (otp === '123456' || otp.length === 6) onLogin(); else setError('Demo OTP is 123456'); }, 800);
+      setTimeout(() => { setLoading(false); if (otp === '123456' || otp.length === 6) onLogin(role); else setError('Demo OTP is 123456'); }, 800);
       return;
     }
     try {
@@ -49,11 +52,19 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
         body: JSON.stringify({ mobile, otp }),
       });
       const data = await res.json();
-      if (data.success) onLogin();
+      if (data.success) onLogin(role);
       else setError(data.message || 'Incorrect OTP. Please try again.');
     } catch {
       setError('Network error. Is the server running?');
     } finally { setLoading(false); }
+  };
+
+  const handleAuthorityLogin = () => {
+    if (username === 'admin' && password === 'admin123') {
+      onLogin('authority');
+    } else {
+      setError('Invalid username or password');
+    }
   };
 
   const handleSelectLang = (code) => {
@@ -123,7 +134,40 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               </div>
             )}
 
-            {step === 'mobile' ? (
+            {/* Role Toggle */}
+            <div className="flex bg-slate-100 p-1 rounded-xl mb-4">
+              <button onClick={() => setRole('citizen')}
+                className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${role === 'citizen' ? 'bg-white text-[#1a237e] shadow-sm' : 'text-slate-500'}`}>
+                Citizen View
+              </button>
+              <button onClick={() => setRole('authority')}
+                className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${role === 'authority' ? 'bg-white text-[#1a237e] shadow-sm' : 'text-slate-500'}`}>
+                Authority View
+              </button>
+            </div>
+
+            {role === 'authority' ? (
+              <>
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Username</label>
+                  <input type="text" value={username}
+                    onChange={e => { setUsername(e.target.value); setError(''); }}
+                    placeholder="Enter username"
+                    className="w-full mt-2 border-2 border-slate-200 focus:border-[#1a237e] rounded-xl px-4 py-3 outline-none transition-colors text-slate-800" />
+                </div>
+                <div className="mt-4">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Password</label>
+                  <input type="password" value={password}
+                    onChange={e => { setPassword(e.target.value); setError(''); }}
+                    placeholder="Enter password"
+                    className="w-full mt-2 border-2 border-slate-200 focus:border-[#1a237e] rounded-xl px-4 py-3 outline-none transition-colors text-slate-800" />
+                </div>
+                <button onClick={handleAuthorityLogin}
+                  className="w-full mt-6 bg-[#1a237e] hover:bg-[#1565c0] text-white py-3.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
+                  <Shield size={18} /> Login as Authority
+                </button>
+              </>
+            ) : step === 'mobile' ? (
               <>
                 <div>
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t.mobile}</label>
@@ -171,10 +215,16 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               <div className="relative text-center"><span className="bg-white px-3 text-xs text-slate-400">or</span></div>
             </div>
 
-            <button onClick={onLogin}
-              className="w-full border-2 border-slate-200 hover:border-[#1a237e] text-slate-600 hover:text-[#1a237e] py-3 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
-              <Globe size={16} /> {t.mock}
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => onLogin('citizen')}
+                className="w-full border-2 border-slate-200 hover:border-[#1a237e] text-slate-600 hover:text-[#1a237e] py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
+                <Globe size={16} /> <span className="text-xs">Mock Citizen</span>
+              </button>
+              <button onClick={() => onLogin('authority')}
+                className="w-full border-2 border-slate-200 hover:border-orange-500 text-slate-600 hover:text-orange-500 py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
+                <Shield size={16} /> <span className="text-xs">Mock Authority</span>
+              </button>
+            </div>
 
             <p className="text-center text-xs text-slate-400">🔒 Secured by DigiLocker &amp; Aadhaar Auth</p>
           </div>

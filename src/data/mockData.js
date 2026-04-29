@@ -5,6 +5,22 @@ export const LOCALITIES = [
   { id: 2, name: 'Koramangala', ward: 'Ward 68', zone: 'South Zone', city: 'Bengaluru', lat: 12.9279, lng: 77.6271 },
   { id: 3, name: 'Jayanagar', ward: 'Ward 55', zone: 'South Zone', city: 'Bengaluru', lat: 12.9299, lng: 77.5824 },
   { id: 4, name: 'Whitefield', ward: 'Ward 84', zone: 'East Zone', city: 'Bengaluru', lat: 12.9698, lng: 77.7499 },
+  { id: 5, name: 'Chandni Chowk', ward: 'Chandni Chowk', zone: 'Central Delhi', city: 'Delhi', lat: 28.6562, lng: 77.2303 },
+  { id: 6, name: 'Connaught Place', ward: 'Connaught Place', zone: 'Central Delhi', city: 'Delhi', lat: 28.6304, lng: 77.2177 },
+  { id: 7, name: 'Karol Bagh', ward: 'Karol Bagh', zone: 'Central Delhi', city: 'Delhi', lat: 28.6517, lng: 77.1892 },
+  { id: 8, name: 'Lajpat Nagar', ward: 'Lajpat Nagar', zone: 'South Delhi', city: 'Delhi', lat: 28.5783, lng: 77.2407 },
+  { id: 9, name: 'Rajouri Garden', ward: 'Rajouri Garden', zone: 'West Delhi', city: 'Delhi', lat: 28.6476, lng: 77.1235 },
+  { id: 10, name: 'Andheri', ward: 'Andheri', zone: 'Western Suburbs', city: 'Mumbai', lat: 19.1197, lng: 72.8464 },
+  { id: 11, name: 'Bandra', ward: 'Bandra', zone: 'Western Suburbs', city: 'Mumbai', lat: 19.0544, lng: 72.8402 },
+  { id: 12, name: 'Colaba', ward: 'Colaba', zone: 'South Mumbai', city: 'Mumbai', lat: 18.9067, lng: 72.8147 },
+  { id: 13, name: 'Salt Lake', ward: 'Salt Lake', zone: 'Bidhannagar', city: 'Kolkata', lat: 22.5733, lng: 88.4128 },
+  { id: 14, name: 'Park Street', ward: 'Park Street', zone: 'Central Kolkata', city: 'Kolkata', lat: 22.5550, lng: 88.3510 },
+  { id: 15, name: 'T. Nagar', ward: 'T. Nagar', zone: 'Central Chennai', city: 'Chennai', lat: 13.0418, lng: 80.2341 },
+  { id: 16, name: 'Anna Nagar', ward: 'Anna Nagar', zone: 'North Chennai', city: 'Chennai', lat: 13.0850, lng: 80.2101 },
+  { id: 17, name: 'Sector 17', ward: 'Sector 17', zone: 'Chandigarh', city: 'Chandigarh', lat: 30.7333, lng: 76.7794 },
+  { id: 18, name: 'Rajajipuram', ward: 'Rajajipuram', zone: 'North Lucknow', city: 'Lucknow', lat: 26.8467, lng: 80.9462 },
+  { id: 19, name: 'Hazratganj', ward: 'Hazratganj', zone: 'Central Lucknow', city: 'Lucknow', lat: 26.8500, lng: 80.9462 },
+  { id: 20, name: 'MG Road', ward: 'MG Road', zone: 'Central Pune', city: 'Pune', lat: 18.5204, lng: 73.8567 },
 ];
 
 export const AUTHORITIES = {

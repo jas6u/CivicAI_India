@@ -1,14 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
-import { MapPin, Bell, ChevronDown, Moon, Sun, Shield, LogOut, Globe, X, Search } from 'lucide-react';
+import { MapPin, Bell, ChevronDown, Moon, Sun, Shield, LogOut, Globe, X, Search, User } from 'lucide-react';
 import { LOCALITIES } from '../data/mockData';
 import { INDIAN_LANGUAGES } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
+import ProfileModal from './ProfileModal';
 
-export default function Navbar({ locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t }) {
+export default function Navbar({ userRole, locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t, notifications, setNotifications }) {
   const [showLocalities, setShowLocalities] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [langSearch, setLangSearch] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
   // Close dropdowns on outside click
   const localityRef = useRef();
@@ -74,15 +76,7 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
             )}
           </div>
 
-          {/* View Toggle */}
-          <div className="hidden md:flex bg-white/10 rounded-xl p-1 gap-1 border border-white/20">
-            {[['citizen', t?.citizen || 'Citizen'], ['authority', t?.authority || 'Authority']].map(([v, label]) => (
-              <button key={v} onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${view === v ? 'bg-white text-[#1a237e] shadow' : 'text-blue-200 hover:text-white'}`}>
-                {label}
-              </button>
-            ))}
-          </div>
+
 
           {/* Right Actions */}
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -121,8 +115,9 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
             <div className="relative" ref={notifRef}>
               <button onClick={() => setShowNotifications(!showNotifications)} className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
                 <Bell size={18} className="text-blue-200" />
-                {/* Red dot if there are unread notifications */}
-                <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
+                {notifications?.some(n => n.unread) && (
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
+                )}
               </button>
 
               {/* Notification Dropdown */}
@@ -132,14 +127,12 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
                     className="absolute top-full mt-2 right-0 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 py-2 w-80 z-50 overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
                       <h3 className="font-bold text-slate-800 dark:text-white">Notifications</h3>
-                      <button className="text-[10px] font-bold text-[#1a237e] dark:text-blue-400 hover:underline">Mark all as read</button>
+                      <button onClick={() => setNotifications(prev => prev.map(n => ({...n, unread: false})))} className="text-[10px] font-bold text-[#1a237e] dark:text-blue-400 hover:underline">Mark all as read</button>
                     </div>
                     <div className="max-h-80 overflow-y-auto">
-                      {[
-                        { id: 1, title: 'Issue Resolved', msg: 'The pothole you reported has been fixed.', time: '2h ago', unread: true },
-                        { id: 2, title: 'AI Verification', msg: 'Your recent report was verified by CivicAI.', time: '1d ago', unread: false },
-                        { id: 3, title: 'Local Alert', msg: 'Scheduled power outage in your area tomorrow.', time: '2d ago', unread: false },
-                      ].map(n => (
+                      {notifications?.length === 0 ? (
+                        <p className="text-center text-sm text-slate-400 py-6">No notifications yet</p>
+                      ) : notifications?.map(n => (
                         <div key={n.id} className={`px-4 py-3 border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${n.unread ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
                           <div className="flex justify-between items-start mb-1">
                             <p className={`text-sm font-bold ${n.unread ? 'text-[#1a237e] dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}`}>
@@ -168,9 +161,12 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
               + {t?.report || 'Report'}
             </button>
 
-            {/* Logout */}
-            <button onClick={onLogout} className="p-2 rounded-lg hover:bg-white/10 transition-colors text-blue-300 hover:text-white">
-              <LogOut size={16} />
+            {/* Profile Button */}
+            <button 
+              onClick={() => setShowProfile(true)}
+              className="p-2 rounded-lg hover:bg-white/10 transition-colors text-blue-200 hover:text-white border border-white/20 hover:border-white/40"
+            >
+              <User size={18} />
             </button>
           </div>
         </div>
@@ -274,6 +270,13 @@ export default function Navbar({ locality, setLocality, dark, setDark, view, set
           </div>
         )}
       </AnimatePresence>
+
+      {/* Profile Modal */}
+      <ProfileModal 
+        isOpen={showProfile}
+        onClose={() => setShowProfile(false)}
+        onLogout={onLogout}
+      />
     </>
   );
 }

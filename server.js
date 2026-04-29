@@ -4,6 +4,7 @@ import axios from 'axios';
 import dotenv from 'dotenv';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import rateLimit from 'express-rate-limit';
+import { initDB, getDB } from './db.js';
 
 dotenv.config();
 
@@ -194,8 +195,78 @@ If no civic issue is visible, set issue to "No Civic Issue Detected", authority 
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
-  console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
-  console.log(`🤖 AI Mode: ${process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' ? '🟡 DEMO (mock analysis)' : '🟢 LIVE (Gemini Vision)'}\n`);
+// ──────────────────────────────────────────
+// Issues API (MySQL)
+// ──────────────────────────────────────────
+
+app.get('/api/issues', async (req, res) => {
+  try {
+    const db = getDB();
+    const [issues] = await db.execute('SELECT * FROM issues ORDER BY id DESC');
+    res.json({ success: true, issues: issues.map(i => ({...i, aiVerified: Boolean(i.aiVerified)})) });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/issues', async (req, res) => {
+  try {
+    const { title, description, category, authority, issueType, location, locality, ward, lat, lng, status, aiVerified, time, reportedBy, image } = req.body;
+    const db = getDB();
+    
+    const [result] = await db.execute(`
+      INSERT INTO issues (title, description, category, authority, issueType, location, locality, ward, lat, lng, upvotes, downvotes, status, aiVerified, time, reportedBy, image)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?, ?, ?, ?)
+    `, [title, description, category, authority, issueType, location, locality, ward, lat, lng, status, aiVerified ? 1 : 0, time, reportedBy, image]);
+    
+    const [rows] = await db.execute('SELECT * FROM issues WHERE id = ?', [result.insertId]);
+    const newIssue = rows[0];
+    newIssue.aiVerified = Boolean(newIssue.aiVerified);
+    res.json({ success: true, issue: newIssue });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.put('/api/issues/:id/upvote', async (req, res) => {
+  try {
+    const db = getDB();
+    await db.execute('UPDATE issues SET upvotes = upvotes + 1 WHERE id = ?', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.put('/api/issues/:id/downvote', async (req, res) => {
+  try {
+    const db = getDB();
+    await db.execute('UPDATE issues SET downvotes = downvotes + 1 WHERE id = ?', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.put('/api/issues/:id/solve', async (req, res) => {
+  try {
+    const db = getDB();
+    const { afterImg, beforeImg } = req.body;
+    await db.execute('UPDATE issues SET status = ?, afterImg = ?, beforeImg = COALESCE(beforeImg, ?) WHERE id = ?', ['Solved', afterImg, beforeImg, req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+initDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`\n🚀 CivicAI OTP Server running on http://localhost:${PORT}`);
+    console.log(`📱 OTP Mode: ${AUTH_KEY === 'your_msg91_authkey_here' ? '🟡 DEMO (use OTP: 123456)' : '🟢 LIVE (MSG91 connected)'}`);
+    console.log(`🤖 AI Mode: ${process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' ? '🟡 DEMO (mock analysis)' : '🟢 LIVE (Gemini Vision)'}`);
+    console.log(`💾 DB Mode: MySQL initialized successfully\n`);
+  });
+}).catch(err => {
+  console.error('Failed to initialize database:', err);
 });

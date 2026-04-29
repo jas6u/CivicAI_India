@@ -44,7 +44,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
     setTimeout(() => {
       setStep('success');
       setTimeout(() => {
-        onSubmit({ title, aiResult, visibility });
+        onSubmit({ title, aiResult, visibility, imageBase64: preview });
         onClose();
       }, 2500);
     }, 2000);
