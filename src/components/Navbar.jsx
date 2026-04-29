@@ -3,14 +3,13 @@ import { MapPin, Bell, ChevronDown, Moon, Sun, Shield, LogOut, Globe, X, Search,
 import { LOCALITIES } from '../data/mockData';
 import { INDIAN_LANGUAGES } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
-import ProfileModal from './ProfileModal';
 
-export default function Navbar({ userRole, locality, setLocality, dark, setDark, view, setView, onReport, onLogout, langCode, setLangCode, t, notifications, setNotifications }) {
+export default function Navbar({ userRole, locality, setLocality, dark, setDark, view, setView, onReport, onLogout, onOpenProfile, langCode, setLangCode, t, notifications, setNotifications }) {
   const [showLocalities, setShowLocalities] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [langSearch, setLangSearch] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
+  // Navbar delegates opening the profile modal to parent via `onOpenProfile`
 
   // Close dropdowns on outside click
   const localityRef = useRef();
@@ -42,10 +41,10 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
           <div className="flex-1 bg-green-500" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 flex-shrink-0">
-            <div className="bg-white/10 p-1.5 rounded-lg backdrop-blur-sm border border-white/20">
+            <div className="bg-white/10 p-1.5 rounded-2xl backdrop-blur-sm border border-white/15 shadow-inner">
               <Shield size={20} className="text-orange-400" />
             </div>
             <div>
@@ -57,14 +56,14 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
           {/* Locality Selector */}
           <div className="relative hidden sm:block" ref={localityRef}>
             <button onClick={() => setShowLocalities(!showLocalities)}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl transition-colors border border-white/20 text-sm font-medium">
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3.5 py-2.5 rounded-2xl transition-colors border border-white/15 text-sm font-medium shadow-sm">
               <MapPin size={14} className="text-orange-400" />
               <span>{locality.name}, {locality.city}</span>
               <span className="text-blue-300 text-xs">({locality.ward})</span>
               <ChevronDown size={14} className={`transition-transform ${showLocalities ? 'rotate-180' : ''}`} />
             </button>
             {showLocalities && (
-              <div className="absolute top-full mt-2 left-0 bg-white rounded-xl shadow-2xl border border-slate-100 py-2 w-56 z-50">
+              <div className="absolute top-full mt-2 left-0 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 w-56 z-50 overflow-hidden">
                 {LOCALITIES.map(loc => (
                   <button key={loc.id} onClick={() => { setLocality(loc); setShowLocalities(false); }}
                     className={`w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors ${locality.id === loc.id ? 'text-[#1a237e] font-bold' : 'text-slate-700'}`}>
@@ -82,22 +81,22 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
           <div className="flex items-center gap-2 flex-shrink-0">
 
             {/* Language — 3 options: English | हिंदी | Other (All Indian Languages) */}
-            <div className="flex bg-white/10 border border-white/20 rounded-xl overflow-hidden text-xs font-bold">
+            <div className="flex bg-white/10 border border-white/15 rounded-2xl overflow-hidden text-xs font-bold shadow-sm">
               {/* English */}
               <button onClick={() => handleSelectLang({ code: 'en', name: 'English', english: 'English' })}
-                className={`px-2.5 py-2 transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                className={`px-2.5 py-2.5 transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                 EN
               </button>
 
               {/* Hindi */}
               <button onClick={() => handleSelectLang({ code: 'hi', name: 'हिंदी', english: 'Hindi' })}
-                className={`px-2.5 py-2 border-x border-white/20 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                className={`px-2.5 py-2.5 border-x border-white/15 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                 हि
               </button>
 
               {/* Other — opens full Indian languages modal */}
               <button onClick={() => setShowLangModal(true)}
-                className={`px-2.5 py-2 flex items-center gap-1 transition-colors ${!['en', 'hi'].includes(langCode) ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
+                className={`px-2.5 py-2.5 flex items-center gap-1 transition-colors ${!['en', 'hi'].includes(langCode) ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                 {!['en', 'hi'].includes(langCode) ? (
                   <span className="max-w-[32px] truncate">{INDIAN_LANGUAGES.find(l => l.code === langCode)?.name}</span>
                 ) : (
@@ -107,13 +106,13 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
             </div>
 
             {/* Dark mode */}
-            <button onClick={() => setDark(!dark)} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            <button onClick={() => setDark(!dark)} className="p-2.5 rounded-2xl hover:bg-white/10 transition-colors border border-transparent hover:border-white/10">
               {dark ? <Sun size={18} className="text-yellow-400" /> : <Moon size={18} className="text-blue-200" />}
             </button>
 
             {/* Notification */}
             <div className="relative" ref={notifRef}>
-              <button onClick={() => setShowNotifications(!showNotifications)} className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
+              <button onClick={() => setShowNotifications(!showNotifications)} className="relative p-2.5 rounded-2xl hover:bg-white/10 transition-colors border border-transparent hover:border-white/10">
                 <Bell size={18} className="text-blue-200" />
                 {notifications?.some(n => n.unread) && (
                   <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full" />
@@ -158,15 +157,15 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
             {/* Report Button */}
             {userRole !== 'authority' && (
               <button onClick={onReport}
-                className="bg-orange-500 hover:bg-orange-400 text-white px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white px-4 py-2.5 rounded-2xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 + {t?.report || 'Report'}
               </button>
             )}
 
             {/* Profile Button */}
             <button 
-              onClick={() => setShowProfile(true)}
-              className="p-2 rounded-lg hover:bg-white/10 transition-colors text-blue-200 hover:text-white border border-white/20 hover:border-white/40"
+              onClick={() => onOpenProfile && onOpenProfile(null)}
+              className="p-2.5 rounded-2xl hover:bg-white/10 transition-colors text-blue-200 hover:text-white border border-white/15 hover:border-white/30"
             >
               <User size={18} />
             </button>
@@ -184,10 +183,10 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
 
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden z-10 border border-slate-100 dark:border-slate-700">
+              className="relative bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden z-10 border border-slate-100 dark:border-slate-700">
 
               {/* Modal Header */}
-              <div className="bg-gradient-to-r from-[#1a237e] to-[#1565c0] p-5 flex justify-between items-center text-white">
+              <div className="bg-gradient-to-r from-[#13205f] to-[#1565c0] p-5 flex justify-between items-center text-white">
                 <div className="flex items-center gap-2">
                   <Globe size={20} className="text-orange-300" />
                   <div>
@@ -210,7 +209,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
 
               {/* Search */}
               <div className="p-4 border-b border-slate-100 dark:border-slate-700">
-                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5">
+                <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl px-3 py-2.5">
                   <Search size={16} className="text-slate-400 flex-shrink-0" />
                   <input value={langSearch} onChange={e => setLangSearch(e.target.value)}
                     placeholder="Search language or state..."
@@ -233,7 +232,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                     { code: 'bn', name: 'বাংলা', english: 'Bengali' },
                   ].map(l => (
                     <button key={l.code} onClick={() => handleSelectLang(l)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
+                      className={`px-3 py-1.5 rounded-2xl text-xs font-bold border transition-all ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
                       {l.name}
                     </button>
                   ))}
@@ -251,7 +250,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                   <div className="grid grid-cols-2 gap-2">
                     {filteredLangs.map(l => (
                       <button key={l.code} onClick={() => handleSelectLang(l)}
-                        className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all group ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-100 dark:border-slate-700 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
+                        className={`flex items-center justify-between p-3 rounded-2xl border text-left transition-all group ${langCode === l.code ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-slate-50 dark:bg-slate-700/50 border-slate-100 dark:border-slate-700 hover:border-[#1a237e]/40 hover:bg-[#1a237e]/5'}`}>
                         <div>
                           <div className={`text-base font-bold leading-none ${langCode === l.code ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
                             {l.name}
@@ -273,12 +272,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
         )}
       </AnimatePresence>
 
-      {/* Profile Modal */}
-      <ProfileModal 
-        isOpen={showProfile}
-        onClose={() => setShowProfile(false)}
-        onLogout={onLogout}
-      />
+      {/* Profile modal is rendered by parent (App) */}
     </>
   );
 }

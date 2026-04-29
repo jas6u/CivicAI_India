@@ -42,7 +42,15 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
     setLoading(true); setError('');
     // Demo mode — any 6-digit or the magic code works
     if (demoMode) {
-      setTimeout(() => { setLoading(false); if (otp === '123456' || otp.length === 6) onLogin(role); else setError('Demo OTP is 123456'); }, 800);
+      setTimeout(() => { 
+        setLoading(false); 
+        if (otp === '123456' || otp.length === 6) {
+          // For demo OTP, don't clear onboarding/profile - let them go through flow
+          onLogin(role);
+        } else {
+          setError('Demo OTP is 123456');
+        }
+      }, 800);
       return;
     }
     try {
@@ -52,8 +60,15 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
         body: JSON.stringify({ mobile, otp }),
       });
       const data = await res.json();
-      if (data.success) onLogin(role);
-      else setError(data.message || 'Incorrect OTP. Please try again.');
+      if (data.success) {
+        // For OTP login, ensure onboarding/profile are not marked as completed
+        // so new users see the onboarding and profile setup screens
+        localStorage.removeItem('civic_onboarding_completed');
+        localStorage.removeItem('civic_profile_setup');
+        onLogin(role);
+      } else {
+        setError(data.message || 'Incorrect OTP. Please try again.');
+      }
     } catch {
       setError('Network error. Is the server running?');
     } finally { setLoading(false); }
@@ -61,9 +76,40 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
 
   const handleAuthorityLogin = () => {
     if (username === 'admin' && password === 'admin123') {
+      // For authority users, clear any previous citizen profiles
+      // Authorities don't go through citizen onboarding/profile setup
+      localStorage.removeItem('civic_profile_setup');
+      localStorage.setItem('civic_onboarding_completed', 'true');
       onLogin('authority');
     } else {
       setError('Invalid username or password');
+    }
+  };
+
+  const setMockProfile = (role) => {
+    if (role === 'citizen') {
+      const demoProfile = {
+        username: 'demo_user',
+        fullName: 'Demo User',
+        phoneNumber: '',
+        email: 'demo@example.com',
+        locality: 'Indiranagar',
+        city: 'Bengaluru',
+        pincode: '560038',
+        setupDate: new Date().toISOString()
+      };
+      localStorage.setItem('civic_profile_setup', JSON.stringify(demoProfile));
+      // mark onboarding completed for demo users so they skip onboarding/profile flow
+      localStorage.setItem('civic_onboarding_completed', 'true');
+    } else if (role === 'authority') {
+      // minimal authority profile (if needed)
+      const demoProfile = {
+        username: 'admin',
+        fullName: 'Authority Admin',
+        setupDate: new Date().toISOString()
+      };
+      localStorage.setItem('civic_profile_setup', JSON.stringify(demoProfile));
+      localStorage.setItem('civic_onboarding_completed', 'true');
     }
   };
 
@@ -216,11 +262,11 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => onLogin('citizen')}
+              <button onClick={() => { setMockProfile('citizen'); onLogin('citizen'); }}
                 className="w-full border-2 border-slate-200 hover:border-[#1a237e] text-slate-600 hover:text-[#1a237e] py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
                 <Globe size={16} /> <span className="text-xs">Mock Citizen</span>
               </button>
-              <button onClick={() => onLogin('authority')}
+              <button onClick={() => { setMockProfile('authority'); onLogin('authority'); }}
                 className="w-full border-2 border-slate-200 hover:border-orange-500 text-slate-600 hover:text-orange-500 py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
                 <Shield size={16} /> <span className="text-xs">Mock Authority</span>
               </button>

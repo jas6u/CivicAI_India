@@ -209,6 +209,39 @@ app.get('/api/issues', async (req, res) => {
   }
 });
 
+// Profiles API
+app.get('/api/profiles/:username', async (req, res) => {
+  try {
+    const db = getDB();
+    const username = req.params.username;
+    const [rows] = await db.execute('SELECT * FROM profiles WHERE username = ?', [username]);
+    if (!rows || rows.length === 0) return res.status(404).json({ success: false, message: 'Profile not found' });
+    const profile = rows[0];
+    res.json({ success: true, profile });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/profiles', async (req, res) => {
+  try {
+    const { username, fullName, email, mobile, locality, pincode, district, role, meta } = req.body;
+    if (!username) return res.status(400).json({ success: false, message: 'username required' });
+    const db = getDB();
+    // Upsert: try insert, on duplicate update
+    await db.execute(
+      `INSERT INTO profiles (username, fullName, email, mobile, locality, pincode, district, role, meta)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE fullName=VALUES(fullName), email=VALUES(email), mobile=VALUES(mobile), locality=VALUES(locality), pincode=VALUES(pincode), district=VALUES(district), role=VALUES(role), meta=VALUES(meta)`,
+      [username, fullName || null, email || null, mobile || null, locality || null, pincode || null, district || null, role || null, meta ? JSON.stringify(meta) : null]
+    );
+    const [rows] = await db.execute('SELECT * FROM profiles WHERE username = ?', [username]);
+    res.json({ success: true, profile: rows[0] });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 app.post('/api/issues', async (req, res) => {
   try {
     const { title, description, category, authority, issueType, location, locality, ward, lat, lng, status, aiVerified, time, reportedBy, image } = req.body;

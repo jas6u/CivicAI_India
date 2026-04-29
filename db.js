@@ -41,6 +41,21 @@ export async function initDB() {
     )
   `);
 
+  await dbInstance.execute(`
+    CREATE TABLE IF NOT EXISTS profiles (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      username VARCHAR(255) NOT NULL UNIQUE,
+      fullName VARCHAR(255),
+      email VARCHAR(255),
+      mobile VARCHAR(32),
+      locality VARCHAR(255),
+      pincode VARCHAR(32),
+      district VARCHAR(255),
+      role VARCHAR(50),
+      meta JSON DEFAULT NULL
+    )
+  `);
+
   const [rows] = await dbInstance.execute('SELECT COUNT(*) as count FROM issues');
   const count = rows[0].count;
 
@@ -60,6 +75,20 @@ export async function initDB() {
         issue.downvotes || 0, issue.status, issue.aiVerified ? 1 : 0, issue.time, issue.reportedBy,
         issue.image || null, issue.beforeImg || null, issue.afterImg || null
       ]);
+    }
+    // Optional: seed a couple of demo reporter profiles (if none exist)
+    const [pRows] = await dbInstance.execute('SELECT COUNT(*) as count FROM profiles');
+    const pCount = pRows[0].count;
+    if (pCount === 0) {
+      const seedProfiles = [
+        { username: 'Rahul M.', fullName: 'Rahul M.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' },
+        { username: 'Vikram N.', fullName: 'Vikram N.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' },
+        { username: 'Priya K.', fullName: 'Priya K.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' }
+      ];
+      const insertProfile = `INSERT INTO profiles (username, fullName, email, mobile, locality, pincode, district, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+      for (const p of seedProfiles) {
+        await dbInstance.execute(insertProfile, [p.username, p.fullName, p.email, p.mobile, p.locality, p.pincode, p.district, p.role]);
+      }
     }
   }
 

@@ -3,25 +3,23 @@ import axios from 'axios';
 import { AnimatePresence } from 'framer-motion';
 import LoginScreen from './components/LoginScreen';
 import OnboardingScreen from './components/OnboardingScreen';
+import UserProfileSetup from './components/UserProfileSetup';
 import Navbar from './components/Navbar';
 import IssueCard from './components/IssueCard';
 import ReportModal from './components/ReportModal';
+import ProfileModal from './components/ProfileModal';
 import MapPanel from './components/MapPanel';
 import AuthorityDashboard from './components/AuthorityDashboard';
-import { LOCALITIES } from './data/mockData';
+import { LOCALITIES, MOCK_ISSUES } from './data/mockData';
 import { getT } from './data/translations';
 import { Filter, Map, List, Bot } from 'lucide-react';
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(() => {
-    return localStorage.getItem('civic_logged_in') === 'true';
-  });
-  const [userRole, setUserRole] = useState(() => {
-    return localStorage.getItem('civic_role') || 'citizen';
-  });
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    return !localStorage.getItem('civic_onboarding_completed');
-  });
+  // Always start from the login screen on fresh page load.
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState('citizen');
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showProfileSetup, setShowProfileSetup] = useState(false);
 
   const handleLogin = (role = 'citizen') => {
     localStorage.setItem('civic_logged_in', 'true');
@@ -29,11 +27,16 @@ export default function App() {
     setLoggedIn(true);
     setUserRole(role);
     setView(role === 'authority' ? 'authority' : 'citizen');
+    // Refresh onboarding/profile flags from storage in case LoginScreen set mock values
+    setShowOnboarding(!localStorage.getItem('civic_onboarding_completed'));
+    setShowProfileSetup(!localStorage.getItem('civic_profile_setup'));
   };
 
   const handleLogout = () => {
     localStorage.removeItem('civic_logged_in');
     localStorage.removeItem('civic_role');
+    // Note: civic_profile_setup is intentionally NOT cleared here
+    // It persists across logout sessions
     setLoggedIn(false);
     setUserRole('citizen');
     setView('citizen');
@@ -45,17 +48,44 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
         localStorage.removeItem('civic_logged_in');
         localStorage.removeItem('civic_onboarding_completed');
+        localStorage.removeItem('civic_profile_setup');
         setShowOnboarding(true);
+        setShowProfileSetup(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Support forcing the app to the login screen via query param `?forceLogin=true`.
+  // When present, clear session/onboarding/profile flags and remove the param from the URL.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('forceLogin') === 'true') {
+        localStorage.removeItem('civic_logged_in');
+        localStorage.removeItem('civic_onboarding_completed');
+        localStorage.removeItem('civic_profile_setup');
+        setLoggedIn(false);
+        setShowOnboarding(true);
+        setShowProfileSetup(true);
+        // Remove query param without reloading
+        params.delete('forceLogin');
+        const newSearch = params.toString();
+        const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '');
+        window.history.replaceState({}, '', newUrl);
+      }
+    } catch (e) {
+      // ignore
+    }
   }, []);
   const [dark, setDark] = useState(false);
   const [langCode, setLangCode] = useState('en');
   const [locality, setLocality] = useState(LOCALITIES[0]);
   const [view, setView] = useState(userRole === 'authority' ? 'authority' : 'citizen');
   const [showModal, setShowModal] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileViewUsername, setProfileViewUsername] = useState(null);
   const [issues, setIssues] = useState([]);
   const [notifications, setNotifications] = useState([
     { id: 1, title: 'Welcome to CivicAI', msg: 'Start reporting issues in your locality.', time: 'Just now', unread: true },
@@ -65,7 +95,10 @@ export default function App() {
     if (loggedIn) {
       axios.get('/api/issues')
         .then(res => setIssues(res.data.issues || []))
-        .catch(console.error);
+        .catch(err => {
+          console.warn('Failed to fetch /api/issues, falling back to MOCK_ISSUES:', err?.message || err);
+          setIssues(MOCK_ISSUES || []);
+        });
     }
   }, [loggedIn]);
   const [feedFilter, setFeedFilter] = useState('All');
@@ -83,6 +116,14 @@ export default function App() {
       localStorage.setItem('civic_onboarding_completed', 'true');
       setShowOnboarding(false);
     }} />;
+  }
+
+  if (showProfileSetup && userRole !== 'authority') {
+    return <UserProfileSetup onComplete={() => {
+      // `UserProfileSetup` saves the full profile object to `localStorage.civic_profile_setup`.
+      // Avoid overwriting it with a string boolean here — just close the setup screen.
+      setShowProfileSetup(false);
+    }} langCode={langCode} />;
   }
 
   const handleUpvote = (id) => {
@@ -110,7 +151,14 @@ export default function App() {
       status: 'Pending',
       aiVerified: true,
       time: 'Just now',
-      reportedBy: 'You',
+      reportedBy: (() => {
+        try {
+          const p = JSON.parse(localStorage.getItem('civic_profile_setup') || '{}');
+          return p.username || p.fullName || 'You';
+        } catch (e) {
+          return 'You';
+        }
+      })(),
       image: imageBase64 || null,
     };
     axios.post('/api/issues', newIssueData)
@@ -161,24 +209,25 @@ export default function App() {
         view={view} setView={setView}
         onReport={() => setShowModal(true)}
         onLogout={handleLogout}
+        onOpenProfile={() => { setProfileViewUsername(null); setProfileModalOpen(true); }}
         langCode={langCode} setLangCode={setLangCode} t={t}
         notifications={notifications} setNotifications={setNotifications}
       />
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="relative isolate max-w-6xl mx-auto px-4 py-8">
         {view === 'citizen' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
             {/* Left Sidebar */}
-            <div className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
               {/* Locality Info Card */}
-              <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4">
-                <div className="flex items-center justify-between mb-3">
+              <div className="bg-white dark:bg-slate-800/95 rounded-3xl border border-slate-100/80 dark:border-slate-700 shadow-[0_14px_50px_-24px_rgba(15,23,42,0.35)] p-4 backdrop-blur-sm">
+                <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-slate-700">
                   <div>
-                    <h3 className="font-extrabold text-slate-800 dark:text-white">{locality.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{locality.ward} · {locality.zone} · {locality.city}</p>
+                    <h3 className="font-extrabold text-slate-800 dark:text-white text-[15px]">{locality.name}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{locality.ward} · {locality.zone} · {locality.city}</p>
                   </div>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-green-600 bg-green-50 dark:bg-green-900/20 px-2.5 py-1 rounded-full border border-green-200 dark:border-green-800">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 dark:bg-green-500/10 dark:text-green-300 px-2.5 py-1 rounded-full border border-green-200/80 dark:border-green-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Live
                   </span>
                 </div>
@@ -189,7 +238,7 @@ export default function App() {
                     { label: 'AI Verified', val: feedIssues.filter(i => i.aiVerified).length, color: 'text-indigo-600 dark:text-indigo-400' },
                     { label: 'Solved', val: feedIssues.filter(i => i.status === 'Solved').length, color: 'text-green-600 dark:text-green-400' },
                   ].map(({ label, val, color }) => (
-                    <div key={label} className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-2 border border-slate-100 dark:border-slate-600">
+                    <div key={label} className="bg-slate-50/80 dark:bg-slate-700/50 rounded-2xl p-2.5 border border-slate-100 dark:border-slate-600 shadow-inner">
                       <p className={`text-xl font-extrabold ${color}`}>{val}</p>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{label}</p>
                     </div>
@@ -198,9 +247,9 @@ export default function App() {
               </div>
 
               {/* Map toggle */}
-              <div>
+              <div className="relative z-0">
                 <button onClick={() => setShowMap(!showMap)}
-                  className="w-full flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:border-[#1a237e] transition-colors shadow-sm mb-3">
+                  className="w-full flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-100/80 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:border-[#1a237e] transition-colors shadow-[0_14px_50px_-30px_rgba(15,23,42,0.35)] mb-3 backdrop-blur-sm">
                   <span className="flex items-center gap-2"><Map size={16} className="text-orange-500" /> Locality Map</span>
                   <span className="text-xs text-slate-400">{showMap ? 'Hide' : 'Show'}</span>
                 </button>
@@ -209,10 +258,12 @@ export default function App() {
               </div>
 
               {/* AI Summary Box */}
-              <div className="bg-[#1a237e]/5 dark:bg-[#1a237e]/10 border border-[#1a237e]/20 dark:border-[#1a237e]/30 rounded-2xl p-4">
+              <div className="bg-white dark:bg-slate-800/95 border border-slate-100/80 dark:border-slate-700 rounded-3xl p-4 shadow-[0_14px_50px_-24px_rgba(15,23,42,0.35)] backdrop-blur-sm">
                 <div className="flex items-center gap-2 mb-3">
-                  <Bot size={18} className="text-[#1a237e] dark:text-blue-400" />
-                  <h4 className="font-bold text-[#1a237e] dark:text-blue-300 text-sm">AI Insights</h4>
+                  <div className="w-8 h-8 rounded-xl bg-[#1a237e]/10 dark:bg-[#1a237e]/20 flex items-center justify-center">
+                    <Bot size={18} className="text-[#1a237e] dark:text-blue-400" />
+                  </div>
+                  <h4 className="font-extrabold text-[#1a237e] dark:text-blue-300 text-sm">AI Insights</h4>
                 </div>
                 <ul className="space-y-2">
                   {[
@@ -231,9 +282,9 @@ export default function App() {
             </div>
 
             {/* Main Feed */}
-            <div className="lg:col-span-2 space-y-4">
+            <div className="lg:col-span-2 space-y-5 relative z-10">
               {/* Feed Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-700/80 pb-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
                     <List size={20} className="text-orange-500" /> {t.feed || 'Feed'}
@@ -255,7 +306,7 @@ export default function App() {
 
               {feedIssues.length > 0 ? (
                 feedIssues.map(issue => (
-                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} onDownvote={handleDownvote} t={t} />
+                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} onDownvote={handleDownvote} t={t} onViewProfile={(username) => { setProfileViewUsername(username); setProfileModalOpen(true); }} />
                 ))
               ) : (
                 <div className="text-center py-20 text-slate-400 dark:text-slate-500">
@@ -270,6 +321,19 @@ export default function App() {
           <AuthorityDashboard issues={issues} onMarkSolved={handleMarkSolved} t={t} />
         )}
       </main>
+
+      {/* Profile Modal (rendered at app level so any component can open it) */}
+      <AnimatePresence>
+        {profileModalOpen && (
+          <ProfileModal
+            isOpen={profileModalOpen}
+            onClose={() => { setProfileModalOpen(false); setProfileViewUsername(null); }}
+            onLogout={handleLogout}
+            viewUsername={profileViewUsername}
+            isViewerAuthority={userRole === 'authority'}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Report Modal */}
       <AnimatePresence>

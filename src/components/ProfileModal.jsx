@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, User, Mail, Smartphone, MapPin, Code, Save, LogOut, Edit2, AlertCircle, Loader } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LOCALITIES } from '../data/mockData';
+import { getCurrentPosition, reverseGeocodeLocation } from '../utils/location';
 
 /**
  * ProfileModal Component - Pincode Lookup
@@ -20,8 +21,19 @@ import { LOCALITIES } from '../data/mockData';
  * Example: const GOOGLE_API_KEY = 'AIzaSyD1234567890abcdefghijk...';
  */
 
-// Google Geocoding API Key - REQUIRED
-const GOOGLE_API_KEY = 'YOUR_API_KEY_HERE';
+// Google Geocoding API Key - set from user input
+// NOTE: This key is embedded in frontend code for demo purposes. For production, store keys server-side.
+const GOOGLE_API_KEY = '579b464db66ec23bdd000001077e5be1377046744d2cd42d8365f784';
+
+const PINCODE_FALLBACKS = {
+  '410507': { district: 'Pune', city: 'Talegaon Dabhade', state: 'Maharashtra' },
+  '560038': { district: 'Bengaluru Urban', city: 'Bengaluru', state: 'Karnataka' },
+  '110001': { district: 'New Delhi', city: 'New Delhi', state: 'Delhi' },
+  '400001': { district: 'Mumbai', city: 'Mumbai', state: 'Maharashtra' },
+  '700001': { district: 'Kolkata', city: 'Kolkata', state: 'West Bengal' },
+  '600001': { district: 'Chennai', city: 'Chennai', state: 'Tamil Nadu' },
+  '500001': { district: 'Hyderabad', city: 'Hyderabad', state: 'Telangana' },
+};
 
 const fetchDistrictFromGoogle = async (pincode) => {
   try {
@@ -96,7 +108,56 @@ const fetchDistrictFromGoogle = async (pincode) => {
   }
 };
 
-export default function ProfileModal({ isOpen, onClose, onLogout }) {
+const fetchDistrictFromPostalApi = async (pincode) => {
+  const response = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+
+  if (!response.ok) {
+    throw new Error('Postal API request failed');
+  }
+
+  const data = await response.json();
+  const postalEntry = Array.isArray(data) ? data[0] : null;
+  const office = postalEntry?.PostOffice?.find(item => item.District) || postalEntry?.PostOffice?.[0];
+
+  if (!postalEntry || postalEntry.Status !== 'Success' || !office) {
+    throw new Error('Pincode not found in postal database');
+  }
+
+  return {
+    district: office.District || office.Block || office.Region || 'Unknown District',
+    city: office.Block || office.Name || office.Region || 'Unknown City',
+    state: office.State || 'Unknown State',
+    formatted: [office.Name, office.District, office.State].filter(Boolean).join(', '),
+  };
+};
+
+const resolveDistrictFromPincode = async (pincode) => {
+  try {
+    return await fetchDistrictFromGoogle(pincode);
+  } catch (googleError) {
+    console.warn('Google lookup failed, trying postal API:', googleError?.message || googleError);
+
+    try {
+      return await fetchDistrictFromPostalApi(pincode);
+    } catch (postalError) {
+      console.warn('Postal API lookup failed, trying local fallback:', postalError?.message || postalError);
+
+      if (PINCODE_FALLBACKS[pincode]) {
+        const fallback = PINCODE_FALLBACKS[pincode];
+        return {
+          district: fallback.district,
+          city: fallback.city,
+          state: fallback.state,
+          formatted: `${fallback.city}, ${fallback.district}, ${fallback.state}`,
+        };
+      }
+
+      throw postalError;
+    }
+  }
+};
+
+export default function ProfileModal({ isOpen, onClose, onLogout, viewUsername, isViewerAuthority }) {
   const [isEditing, setIsEditing] = useState(false);
   const [userProfile, setUserProfile] = useState({
     username: 'Civic User',
@@ -112,26 +173,85 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
   const [loading, setLoading] = useState(false);
   const [pincodeError, setPincodeError] = useState('');
   const [districtLoading, setDistrictLoading] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsError, setGpsError] = useState('');
   const [localitySearch, setLocalitySearch] = useState(() => {
     const currentLocality = LOCALITIES.find(l => l.id === 1); // Default to Indiranagar
     return currentLocality ? `${currentLocality.name}, ${currentLocality.city}` : '';
   });
   const [showLocalityDropdown, setShowLocalityDropdown] = useState(false);
 
-  // Load user profile from localStorage on mount
+  // Load user profile from localStorage on mount or fetch a remote reporter profile
   useEffect(() => {
-    const savedProfile = localStorage.getItem('civic_user_profile');
-    if (savedProfile) {
-      const profile = JSON.parse(savedProfile);
-      // Update all profile-related state at once
-      setUserProfile(profile);
-      setFormData(profile);
-      const currentLocality = LOCALITIES.find(l => l.id === profile.locality_id);
-      if (currentLocality) {
-        setLocalitySearch(`${currentLocality.name}, ${currentLocality.city}`);
+    const loadLocalProfile = () => {
+      const savedSetup = localStorage.getItem('civic_profile_setup');
+      const savedProfile = localStorage.getItem('civic_user_profile');
+      let profile = null;
+      try {
+        if (savedSetup) {
+          const p = JSON.parse(savedSetup);
+          profile = {
+            username: p.username || p.fullName || 'Civic User',
+            email: p.email || 'user@civicai.com',
+            mobile: p.phoneNumber || p.mobile || '+91 9876543210',
+            locality: p.locality || 'Indiranagar',
+            pincode: p.pincode || p.pin || '560038',
+            district: p.city || p.district || 'Bangalore Urban',
+            locality_id: (LOCALITIES.find(l => l.name === (p.locality || p.locality)) || LOCALITIES[0]).id
+          };
+        } else if (savedProfile) {
+          profile = JSON.parse(savedProfile);
+        }
+      } catch (e) {
+        console.error('Failed to parse saved profile:', e);
+        profile = null;
       }
+
+      if (profile) {
+        setUserProfile(profile);
+        setFormData(profile);
+        const currentLocality = LOCALITIES.find(l => l.id === profile.locality_id) || LOCALITIES[0];
+        if (currentLocality) setLocalitySearch(`${currentLocality.name}, ${currentLocality.city}`);
+      }
+    };
+
+    const loadRemoteProfile = async (username) => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/profiles/${encodeURIComponent(username)}`);
+        if (!res.ok) throw new Error('Profile not found');
+        const data = await res.json();
+        if (data && data.success && data.profile) {
+          const p = data.profile;
+          const profile = {
+            username: p.username,
+            email: p.email || 'Not provided',
+            mobile: p.mobile || 'Not provided',
+            locality: p.locality || 'Unknown',
+            pincode: p.pincode || 'N/A',
+            district: p.district || 'N/A',
+            locality_id: (LOCALITIES.find(l => l.name === p.locality) || LOCALITIES[0]).id
+          };
+          setUserProfile(profile);
+          setFormData(profile);
+          const currentLocality = LOCALITIES.find(l => l.id === profile.locality_id) || LOCALITIES[0];
+          if (currentLocality) setLocalitySearch(`${currentLocality.name}, ${currentLocality.city}`);
+        }
+      } catch (err) {
+        console.warn('Could not load remote profile:', err.message || err);
+        loadLocalProfile();
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (viewUsername) {
+      loadRemoteProfile(viewUsername);
+      setIsEditing(false);
+    } else {
+      loadLocalProfile();
     }
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, viewUsername]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const findDistrictByPincode = async (pincode) => {
     if (pincode.length !== 6) {
@@ -148,7 +268,7 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
     setPincodeError('');
     
     try {
-      const districtInfo = await fetchDistrictFromGoogle(pincode);
+      const districtInfo = await resolveDistrictFromPincode(pincode);
       
       if (districtInfo) {
         setPincodeError('');
@@ -168,6 +288,7 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
 
   const handleInputChange = async (e) => {
     const { name, value } = e.target;
+    setGpsError('');
     
     if (name === 'pincode') {
       // Only allow numbers and max 6 digits
@@ -201,6 +322,7 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
     const value = e.target.value;
     setLocalitySearch(value);
     setShowLocalityDropdown(true);
+    setGpsError('');
     
     // If user types something that matches exactly, update the form
     const exactMatch = LOCALITIES.find(loc => 
@@ -213,6 +335,55 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
         locality: exactMatch.name,
         locality_id: exactMatch.id
       }));
+    }
+  };
+
+  const handleUseCurrentLocation = async () => {
+    setGpsLoading(true);
+    setGpsError('');
+
+    try {
+      const { latitude, longitude } = await getCurrentPosition();
+      const location = await reverseGeocodeLocation(latitude, longitude);
+
+      if (!location.locality && !location.city) {
+        throw new Error('Could not determine location from GPS coordinates.');
+      }
+
+      // Try to find exact match in LOCALITIES
+      const exactMatch = LOCALITIES.find(loc =>
+        loc.name.toLowerCase() === (location.locality || '').toLowerCase() ||
+        loc.city.toLowerCase() === (location.city || '').toLowerCase()
+      );
+
+      // Use exact match if found, otherwise find by city, or default to first locality
+      const selectedLocality = exactMatch || LOCALITIES.find(loc => 
+        loc.city.toLowerCase() === (location.city || '').toLowerCase()
+      ) || LOCALITIES[0];
+
+      // Batch all form updates
+      setFormData(prev => ({
+        ...prev,
+        locality: exactMatch ? exactMatch.name : (location.locality || location.city || prev.locality),
+        locality_id: selectedLocality.id,
+        pincode: location.pincode || prev.pincode,
+        district: location.district || prev.district,
+      }));
+
+      // Update the search display
+      const displayText = exactMatch 
+        ? `${exactMatch.name}, ${exactMatch.city}`
+        : `${selectedLocality.name}, ${selectedLocality.city}`;
+      setLocalitySearch(displayText);
+      
+      // Clear errors
+      setPincodeError('');
+    } catch (error) {
+      const errorMsg = error.message || 'Could not detect your location. Please enter locality manually.';
+      setGpsError(errorMsg);
+      console.error('GPS Error:', errorMsg);
+    } finally {
+      setGpsLoading(false);
     }
   };
 
@@ -263,6 +434,32 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
       
       // Save to localStorage
       localStorage.setItem('civic_user_profile', JSON.stringify(updatedProfile));
+      // Also update the setup profile object so other parts of app can read it
+      try {
+        const setupProfile = {
+          username: updatedProfile.username,
+          fullName: updatedProfile.username,
+          phoneNumber: updatedProfile.mobile,
+          email: updatedProfile.email,
+          locality: updatedProfile.locality,
+          city: updatedProfile.district || updatedProfile.city || '',
+          pincode: updatedProfile.pincode,
+          setupDate: new Date().toISOString()
+        };
+        localStorage.setItem('civic_profile_setup', JSON.stringify(setupProfile));
+      } catch (e) {
+        console.error('Failed to write civic_profile_setup:', e);
+      }
+      // Persist profile to backend profiles table (best-effort)
+      try {
+        fetch('/api/profiles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: updatedProfile.username, fullName: updatedProfile.username, email: updatedProfile.email, mobile: updatedProfile.mobile, locality: updatedProfile.locality, pincode: updatedProfile.pincode, district: updatedProfile.district, role: 'citizen' })
+        }).catch(() => {});
+      } catch (e) {
+        // ignore
+      }
       setUserProfile(updatedProfile);
       setIsEditing(false);
       setPincodeError('');
@@ -295,7 +492,7 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
           {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0 }}
@@ -310,7 +507,7 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 dark:border-slate-700"
+            className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 dark:border-slate-700 z-[10000]"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-[#1a237e] to-[#1565c0] p-6 text-white flex justify-between items-center">
@@ -469,15 +666,29 @@ export default function ProfileModal({ isOpen, onClose, onLogout }) {
                       <MapPin size={14} className="inline mr-1" />
                       Locality
                     </label>
-                    <input
-                      type="text"
-                      value={localitySearch}
-                      onChange={handleLocalitySearch}
-                      onFocus={() => setShowLocalityDropdown(true)}
-                      onBlur={() => setTimeout(() => setShowLocalityDropdown(false), 200)}
-                      className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#1a237e] focus:border-transparent outline-none transition-all"
-                      placeholder="Type to search locality (e.g., chandni chowk delhi)"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={localitySearch}
+                        onChange={handleLocalitySearch}
+                        onFocus={() => setShowLocalityDropdown(true)}
+                        onBlur={() => setTimeout(() => setShowLocalityDropdown(false), 200)}
+                        className="w-full px-4 py-2 pr-24 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-[#1a237e] focus:border-transparent outline-none transition-all"
+                        placeholder="Type to search locality (e.g., chandni chowk delhi)"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUseCurrentLocation}
+                        disabled={gpsLoading}
+                        className="absolute right-2 top-1.5 inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:border-[#1a237e] hover:text-[#1a237e] disabled:opacity-60"
+                      >
+                        {gpsLoading ? <Loader size={12} className="animate-spin" /> : <MapPin size={12} />}
+                        Use GPS
+                      </button>
+                    </div>
+                    {gpsError && (
+                      <p className="mt-1 text-xs text-red-600 dark:text-red-400 font-medium">{gpsError}</p>
+                    )}
                     {showLocalityDropdown && filteredLocalities.length > 0 && (
                       <div className="absolute z-10 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg max-h-48 overflow-y-auto">
                         {filteredLocalities.map(locality => (

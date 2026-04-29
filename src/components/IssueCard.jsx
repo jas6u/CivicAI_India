@@ -17,8 +17,9 @@ const AUTHORITY_COLORS = {
   BSNL: 'bg-green-100 text-green-700 border-green-200',
 };
 
-export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvoted, t = {} }) {
+export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvoted, t = {}, onViewProfile }) {
   const [expanded, setExpanded] = useState(false);
+  const [showImage, setShowImage] = useState(false);
 
   const status = STATUS_CONFIG[issue.status] || STATUS_CONFIG.Pending;
   const authClass = AUTHORITY_COLORS[issue.authority] || 'bg-slate-100 text-slate-700 border-slate-200';
@@ -75,10 +76,12 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
           <Clock size={12} className="flex-shrink-0" /> {issue.time}
         </p>
 
-        {/* Image */}
+        {/* Image (click to view) */}
         {issue.image && (
           <div className="mt-3 rounded-xl overflow-hidden h-36 bg-slate-100">
-            <img src={issue.image} alt={issue.title} className="w-full h-full object-cover" />
+            <button type="button" onClick={() => setShowImage(true)} className="w-full h-full">
+              <img src={issue.image} alt={issue.title} className="w-full h-full object-cover" />
+            </button>
           </div>
         )}
 
@@ -121,7 +124,9 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
           </button>
 
           {issue.reportedBy && (
-            <span className="text-xs text-slate-400 dark:text-slate-500">by {issue.reportedBy}</span>
+            <button onClick={() => onViewProfile && onViewProfile(issue.reportedBy)} className="text-xs text-slate-400 dark:text-slate-500 hover:text-[#1a237e] transition-colors">
+              by {issue.reportedBy}
+            </button>
           )}
 
           <button onClick={() => setExpanded(!expanded)}
@@ -142,6 +147,28 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
                   <span>Type: <strong className="text-slate-600 dark:text-slate-300">{issue.issueType}</strong></span>
                 </div>
               </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {/* Image Lightbox Modal */}
+        <AnimatePresence>
+          {showImage && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+              onClick={() => setShowImage(false)}
+            >
+              <motion.img
+                src={issue.image}
+                alt={issue.title}
+                initial={{ scale: 0.95 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.95 }}
+                className="max-w-[96%] max-h-[96%] rounded-lg shadow-2xl object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
             </motion.div>
           )}
         </AnimatePresence>
