@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { AnimatePresence } from 'framer-motion';
 import LoginScreen from './components/LoginScreen';
+import OnboardingScreen from './components/OnboardingScreen';
 import Navbar from './components/Navbar';
 import IssueCard from './components/IssueCard';
 import ReportModal from './components/ReportModal';
@@ -17,6 +18,9 @@ export default function App() {
   });
   const [userRole, setUserRole] = useState(() => {
     return localStorage.getItem('civic_role') || 'citizen';
+  });
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    return !localStorage.getItem('civic_onboarding_completed');
   });
 
   const handleLogin = (role = 'citizen') => {
@@ -40,6 +44,8 @@ export default function App() {
       // Clear storage on Ctrl+Shift+R (or Cmd+Shift+R on Mac)
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
         localStorage.removeItem('civic_logged_in');
+        localStorage.removeItem('civic_onboarding_completed');
+        setShowOnboarding(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -71,6 +77,13 @@ export default function App() {
   else document.documentElement.classList.remove('dark');
 
   if (!loggedIn) return <LoginScreen onLogin={handleLogin} langCode={langCode} setLangCode={setLangCode} />;
+
+  if (showOnboarding) {
+    return <OnboardingScreen onComplete={() => {
+      localStorage.setItem('civic_onboarding_completed', 'true');
+      setShowOnboarding(false);
+    }} />;
+  }
 
   const handleUpvote = (id) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, upvotes: i.upvotes + 1 } : i));

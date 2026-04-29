@@ -156,10 +156,12 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
             </div>
 
             {/* Report Button */}
-            <button onClick={onReport}
-              className="bg-orange-500 hover:bg-orange-400 text-white px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-              + {t?.report || 'Report'}
-            </button>
+            {userRole !== 'authority' && (
+              <button onClick={onReport}
+                className="bg-orange-500 hover:bg-orange-400 text-white px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                + {t?.report || 'Report'}
+              </button>
+            )}
 
             {/* Profile Button */}
             <button 
