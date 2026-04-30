@@ -81,6 +81,7 @@ export async function initDB() {
     const pCount = pRows[0].count;
     if (pCount === 0) {
       const seedProfiles = [
+        { username: 'You', fullName: 'Demo User', mobile: null, email: null, locality: 'Pune', pincode: '410507', district: 'Pune', role: 'citizen' },
         { username: 'Rahul M.', fullName: 'Rahul M.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' },
         { username: 'Vikram N.', fullName: 'Vikram N.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' },
         { username: 'Priya K.', fullName: 'Priya K.', mobile: null, email: null, locality: 'Indiranagar', pincode: null, district: null, role: 'citizen' }

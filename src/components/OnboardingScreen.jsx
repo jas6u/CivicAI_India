@@ -59,13 +59,13 @@ export default function OnboardingScreen({ onComplete, ui = {} }) {
             className="absolute inset-0 flex items-center justify-center"
           >
             <Send size={64} className="text-green-600 dark:text-green-400 ml-4" />
-          <motion.div 
+          </motion.div>
           <div className="absolute left-4 bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
             <MapPin size={24} className="text-slate-500" />
           </div>
         </div>
       )
-            {ui.potholeDetected || 'Pothole Detected'}
+    }
   ];
 
   return (

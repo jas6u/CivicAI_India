@@ -26,7 +26,7 @@ import { getCurrentPosition, reverseGeocodeLocation } from '../utils/location';
 const GOOGLE_API_KEY = '579b464db66ec23bdd000001077e5be1377046744d2cd42d8365f784';
 
 const PINCODE_FALLBACKS = {
-  '410507': { district: 'Pune', city: 'Talegaon Dabhade', state: 'Maharashtra' },
+  '410507': { district: 'Pune', city: 'Pune', state: 'Maharashtra' },
   '560038': { district: 'Bengaluru Urban', city: 'Bengaluru', state: 'Karnataka' },
   '110001': { district: 'New Delhi', city: 'New Delhi', state: 'Delhi' },
   '400001': { district: 'Mumbai', city: 'Mumbai', state: 'Maharashtra' },
@@ -160,13 +160,13 @@ const resolveDistrictFromPincode = async (pincode) => {
 export default function ProfileModal({ isOpen, onClose, onLogout, viewUsername, isViewerAuthority }) {
   const [isEditing, setIsEditing] = useState(false);
   const [userProfile, setUserProfile] = useState({
-    username: 'Civic User',
-    email: 'user@civicai.com',
-    mobile: '+91 9876543210',
-    locality: 'Indiranagar',
-    pincode: '560038',
-    district: 'Bangalore Urban',
-    locality_id: 1
+    username: 'Demo User',
+    email: 'demo@civicai.com',
+    mobile: '+91 9000000000',
+    locality: 'Pune',
+    pincode: '410507',
+    district: 'Pune',
+    locality_id: 20
   });
 
   const [formData, setFormData] = useState(userProfile);
