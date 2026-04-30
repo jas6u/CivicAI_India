@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Brain, MapPin, Send, ArrowRight, CheckCircle } from 'lucide-react';
 
-export default function OnboardingScreen({ onComplete }) {
+export default function OnboardingScreen({ onComplete, ui = {} }) {
   const [step, setStep] = useState(0);
 
   const features = [
     {
-      title: 'Snap & Upload',
-      description: 'See a pothole, broken streetlight, or garbage dump? Just take a photo. No long forms to fill out.',
+      title: ui.onboardSnapTitle || 'Snap & Upload',
+      description: ui.onboardSnapDesc || 'See a pothole, broken streetlight, or garbage dump? Just take a photo. No long forms to fill out.',
       icon: Camera,
       color: 'bg-blue-500',
       illustration: (
@@ -23,8 +23,8 @@ export default function OnboardingScreen({ onComplete }) {
       )
     },
     {
-      title: 'AI Analysis',
-      description: 'Our Google Gemini AI instantly analyzes the photo, identifies the exact civic issue, and determines its severity.',
+      title: ui.onboardAnalysisTitle || 'AI Analysis',
+      description: ui.onboardAnalysisDesc || 'Our Google Gemini AI instantly analyzes the photo, identifies the exact civic issue, and determines its severity.',
       icon: Brain,
       color: 'bg-purple-500',
       illustration: (
@@ -47,8 +47,8 @@ export default function OnboardingScreen({ onComplete }) {
       )
     },
     {
-      title: 'Auto-Routing to Authority',
-      description: 'CivicAI automatically routes your verified report to the correct authority (BBMP, BESCOM, BWSSB) based on the AI analysis.',
+      title: ui.onboardRoutingTitle || 'Auto-Routing to Authority',
+      description: ui.onboardRoutingDesc || 'CivicAI automatically routes your verified report to the correct authority (BBMP, BESCOM, BWSSB) based on the AI analysis.',
       icon: Send,
       color: 'bg-green-500',
       illustration: (
@@ -59,13 +59,13 @@ export default function OnboardingScreen({ onComplete }) {
             className="absolute inset-0 flex items-center justify-center"
           >
             <Send size={64} className="text-green-600 dark:text-green-400 ml-4" />
-          </motion.div>
+          <motion.div 
           <div className="absolute left-4 bg-slate-100 dark:bg-slate-800 p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
             <MapPin size={24} className="text-slate-500" />
           </div>
         </div>
       )
-    }
+            {ui.potholeDetected || 'Pothole Detected'}
   ];
 
   return (
@@ -114,7 +114,7 @@ export default function OnboardingScreen({ onComplete }) {
             onClick={onComplete}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-semibold text-sm px-4 py-2 transition-colors"
           >
-            Skip
+            {ui.skip || 'Skip'}
           </button>
 
           <button
@@ -125,9 +125,9 @@ export default function OnboardingScreen({ onComplete }) {
             className="flex-1 bg-[#1a237e] hover:bg-[#1565c0] text-white py-3.5 rounded-2xl font-bold transition-colors shadow-lg flex items-center justify-center gap-2"
           >
             {step < features.length - 1 ? (
-              <>Next <ArrowRight size={18} /></>
+              <>{ui.next || 'Next'} <ArrowRight size={18} /></>
             ) : (
-              <>Get Started <CheckCircle size={18} /></>
+              <>{ui.getStarted || 'Get Started'} <CheckCircle size={18} /></>
             )}
           </button>
         </div>

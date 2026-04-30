@@ -84,6 +84,21 @@ const UI_BASE = {
   community: 'Community',
   personal: 'Personal',
   submitReportTo: 'Submit Report to',
+  onboardSnapTitle: 'Snap & Upload',
+  onboardSnapDesc: 'See a pothole, broken streetlight, or garbage dump? Just take a photo. No long forms to fill out.',
+  onboardAnalysisTitle: 'AI Analysis',
+  onboardAnalysisDesc: 'Our Google Gemini AI instantly analyzes the photo, identifies the exact civic issue, and determines its severity.',
+  onboardRoutingTitle: 'Auto-Routing to Authority',
+  onboardRoutingDesc: 'CivicAI automatically routes your verified report to the correct authority based on the AI analysis.',
+  potholeDetected: 'Pothole Detected',
+  skip: 'Skip',
+  next: 'Next',
+  getStarted: 'Get Started',
+  connectingTo: 'Connecting to',
+  transmittingCoordinates: 'Transmitting issue coordinates securely',
+  reportSubmitted: 'Report Submitted!',
+  reportSubmittedMessage: "Your issue has been routed to {authority} via CivicAI India. You'll receive an SMS notification when it's resolved.",
+  otpNotification: '📱 OTP notification sent to your registered mobile',
 };
 
 export const UI_TRANSLATIONS = {

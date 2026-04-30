@@ -260,9 +260,9 @@ export default function ReportModal({ onClose, onSubmit, t = {}, ui = {} }) {
                 </div>
 
                 <div className="text-center space-y-1">
-                  <h3 className="font-extrabold text-slate-800 dark:text-white">Connecting to {aiResult?.authority}...</h3>
+                  <h3 className="font-extrabold text-slate-800 dark:text-white">{ui.connectingTo || 'Connecting to'} {aiResult?.authority}...</h3>
                   <p className="text-xs font-medium text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1">
-                    <Loader2 size={12} className="animate-spin" /> Transmitting issue coordinates securely
+                    <Loader2 size={12} className="animate-spin" /> {ui.transmittingCoordinates || 'Transmitting issue coordinates securely'}
                   </p>
                 </div>
               </motion.div>
@@ -275,12 +275,12 @@ export default function ReportModal({ onClose, onSubmit, t = {}, ui = {} }) {
                   initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}>
                   <CheckCircle size={40} className="text-green-500" />
                 </motion.div>
-                <h3 className="text-xl font-extrabold text-slate-800 dark:text-white">Report Submitted!</h3>
+                <h3 className="text-xl font-extrabold text-slate-800 dark:text-white">{ui.reportSubmitted || 'Report Submitted!'}</h3>
                 <p className="text-slate-500 dark:text-slate-400 text-sm px-4">
-                  Your issue has been routed to <strong className="text-[#1a237e] dark:text-blue-400">{aiResult?.authority}</strong> via CivicAI India. You'll receive an SMS notification when it's resolved.
+                  {(ui.reportSubmittedMessage || "Your issue has been routed to {authority} via CivicAI India. You'll receive an SMS notification when it's resolved.").replace('{authority}', aiResult?.authority)}
                 </p>
                 <div className="inline-flex items-center gap-2 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 px-4 py-2 rounded-full text-xs font-bold border border-orange-200 dark:border-orange-800">
-                  📱 OTP notification sent to your registered mobile
+                  {ui.otpNotification || '📱 OTP notification sent to your registered mobile'}
                 </div>
               </motion.div>
             )}
