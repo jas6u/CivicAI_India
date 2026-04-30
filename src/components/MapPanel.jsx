@@ -23,7 +23,7 @@ const STATUS_ICONS = {
   Solved: coloredIcon('green'),
 };
 
-export default function MapPanel({ issues, locality, dark }) {
+export default function MapPanel({ issues, locality, dark, ui = {} }) {
   const center = [locality.lat || 12.9716, locality.lng || 77.6412];
 
   return (
@@ -36,14 +36,14 @@ export default function MapPanel({ issues, locality, dark }) {
               <span className="w-8 h-8 rounded-xl bg-[#1a237e]/10 dark:bg-[#1a237e]/20 flex items-center justify-center">
                 <MapPin size={16} className="text-orange-500" />
               </span>
-              Locality Map
+              {ui.localityMap || 'Locality Map'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{locality.name} · {locality.ward}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] font-bold text-orange-700 bg-orange-50 dark:bg-orange-500/10 dark:text-orange-300 px-2.5 py-1 rounded-full border border-orange-200/80 dark:border-orange-500/20">● Pending</span>
-            <span className="flex items-center gap-1.5 text-[10px] font-bold text-blue-700 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-300 px-2.5 py-1 rounded-full border border-blue-200/80 dark:border-blue-500/20">● Verified</span>
-            <span className="flex items-center gap-1.5 text-[10px] font-bold text-green-700 bg-green-50 dark:bg-green-500/10 dark:text-green-300 px-2.5 py-1 rounded-full border border-green-200/80 dark:border-green-500/20">● Solved</span>
+            <span className="flex items-center gap-1.5 text-[10px] font-bold text-orange-700 bg-orange-50 dark:bg-orange-500/10 dark:text-orange-300 px-2.5 py-1 rounded-full border border-orange-200/80 dark:border-orange-500/20">● {ui.pending || 'Pending'}</span>
+            <span className="flex items-center gap-1.5 text-[10px] font-bold text-blue-700 bg-blue-50 dark:bg-blue-500/10 dark:text-blue-300 px-2.5 py-1 rounded-full border border-blue-200/80 dark:border-blue-500/20">● {ui.verified || 'Verified'}</span>
+            <span className="flex items-center gap-1.5 text-[10px] font-bold text-green-700 bg-green-50 dark:bg-green-500/10 dark:text-green-300 px-2.5 py-1 rounded-full border border-green-200/80 dark:border-green-500/20">● {ui.solved || 'Solved'}</span>
           </div>
         </div>
       </div>
@@ -66,7 +66,7 @@ export default function MapPanel({ issues, locality, dark }) {
                   <span className="text-xs text-slate-500">{issue.location}</span>
                   <br />
                   <span className={`text-xs font-bold ${issue.status === 'Solved' ? 'text-green-600' : issue.status === 'Verified' ? 'text-blue-600' : 'text-orange-600'}`}>
-                    {issue.status}
+                    {issue.status === 'Pending' ? (ui.pending || 'Pending') : issue.status === 'Verified' ? (ui.verified || 'Verified') : (ui.solved || 'Solved')}
                   </span>
                   <span className="text-xs text-slate-400 ml-2">→ {issue.authority}</span>
                 </div>
@@ -81,9 +81,9 @@ export default function MapPanel({ issues, locality, dark }) {
       {/* Stats footer */}
       <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-700 grid grid-cols-3 gap-2 text-center bg-white dark:bg-slate-800">
         {[
-          { label: 'Pending', val: issues.filter(i => i.status === 'Pending').length, color: 'text-orange-600' },
-          { label: 'Verified', val: issues.filter(i => i.status === 'Verified').length, color: 'text-blue-600' },
-          { label: 'Solved', val: issues.filter(i => i.status === 'Solved').length, color: 'text-green-600' },
+          { label: ui.pending || 'Pending', val: issues.filter(i => i.status === 'Pending').length, color: 'text-orange-600' },
+          { label: ui.verified || 'Verified', val: issues.filter(i => i.status === 'Verified').length, color: 'text-blue-600' },
+          { label: ui.solved || 'Solved', val: issues.filter(i => i.status === 'Solved').length, color: 'text-green-600' },
         ].map(({ label, val, color }) => (
           <div key={label}>
             <p className={`text-xl font-extrabold ${color}`}>{val}</p>

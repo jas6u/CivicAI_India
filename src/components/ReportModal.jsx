@@ -5,7 +5,7 @@ import { analyzeImageWithGemini } from '../utils/gemini';
 
 const STEPS = ['upload', 'scanning', 'result', 'forwarding', 'success'];
 
-export default function ReportModal({ onClose, onSubmit, t = {} }) {
+export default function ReportModal({ onClose, onSubmit, t = {}, ui = {} }) {
   const [step, setStep] = useState('upload');
   const [uploadType, setUploadType] = useState(null); // image | video | audio
   const [preview, setPreview] = useState(null);
@@ -61,11 +61,11 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 
         {/* Modal Header */}
         <div className="bg-gradient-to-r from-[#1a237e] to-[#1565c0] p-5 text-white flex justify-between items-center">
-          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
             <div className="bg-white/20 p-1.5 rounded-lg"><AlertTriangle size={18} className="text-orange-300" /></div>
             <div>
-              <h3 className="font-bold text-base">Report a Problem</h3>
-              <p className="text-blue-200 text-xs">Powered by Gemini AI</p>
+              <h3 className="font-bold text-base">{ui.reportProblem || 'Report a Problem'}</h3>
+              <p className="text-blue-200 text-xs">{ui.poweredBy || 'Powered by Gemini AI'}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"><X size={20} /></button>
@@ -73,7 +73,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 
         {/* Step Indicator */}
         <div className="flex px-5 pt-4 gap-2">
-          {['Upload', 'AI Scan', 'Review', 'Done'].map((label, i) => {
+          {[ui.upload || 'Upload', ui.aiScan || 'AI Scan', ui.review || 'Review', ui.done || 'Done'].map((label, i) => {
             const stepIdx = STEPS.indexOf(step);
             const isActive = i === stepIdx;
             const isDone = i < stepIdx;
@@ -92,14 +92,14 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
             {/* STEP 1: Upload */}
             {step === 'upload' && (
               <motion.div key="upload" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
-                <p className="text-slate-500 dark:text-slate-400 text-sm text-center">Upload evidence of the issue. Our Gemini AI will analyze it and route it to the correct authority.</p>
+                <p className="text-slate-500 dark:text-slate-400 text-sm text-center">{ui.uploadEvidence || 'Upload evidence of the issue. Our Gemini AI will analyze it and route it to the correct authority.'}</p>
 
                 {/* Upload Type Buttons */}
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { type: 'image', icon: Image, label: 'Photo', accept: 'image/*', color: 'blue' },
-                    { type: 'video', icon: Video, label: 'Video', accept: 'video/*', color: 'purple' },
-                    { type: 'audio', icon: Mic, label: 'Audio', accept: 'audio/*', color: 'green' },
+                    { type: 'image', icon: Image, label: ui.photo || 'Photo', accept: 'image/*', color: 'blue' },
+                    { type: 'video', icon: Video, label: ui.video || 'Video', accept: 'video/*', color: 'purple' },
+                    { type: 'audio', icon: Mic, label: ui.audio || 'Audio', accept: 'audio/*', color: 'green' },
                   ].map(({ type, icon: Icon, label, accept, color }) => (
                     <label key={type}
                       className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-dashed cursor-pointer transition-all hover:scale-105
@@ -118,8 +118,8 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                     <div className="bg-[#1a237e]/10 p-3 rounded-full">
                       <Upload size={28} className="text-[#1a237e] dark:text-blue-400" />
                     </div>
-                    <span className="font-bold text-[#1a237e] dark:text-blue-400">{t.submit || 'Confirm & Submit'}</span>
-                    <span className="text-xs text-slate-400">Your evidence will be analyzed by AI</span>
+                    <span className="font-bold text-[#1a237e] dark:text-blue-400">{t.submit || ui.confirmSubmit || 'Confirm & Submit'}</span>
+                    <span className="text-xs text-slate-400">{ui.evidenceAnalyzedNote || 'Your evidence will be analyzed by AI'}</span>
                     <input type="file" className="hidden" accept={uploadType === 'image' ? 'image/*' : uploadType === 'video' ? 'video/*' : 'audio/*'} onChange={handleFile} />
                   </motion.label>
                 )}
@@ -137,7 +137,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                   setStep('result');
                 }}
                   className="w-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-xs font-medium py-2 transition-colors flex items-center justify-center gap-1">
-                  Skip upload, describe manually <ChevronRight size={12} />
+                  {ui.skipUpload || 'Skip upload, describe manually'} <ChevronRight size={12} />
                 </button>
               </motion.div>
             )}
@@ -166,10 +166,10 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                     <div className="bg-black/80 backdrop-blur-md border border-cyan-500/50 px-5 py-2.5 rounded-full flex items-center gap-2">
                       <Loader2 size={16} className="animate-spin text-cyan-400" />
-                      <span className="text-sm font-bold text-cyan-300">{t.analyzing || 'Gemini AI Analyzing...'}</span>
+                      <span className="text-sm font-bold text-cyan-300">{ui.analyzing || t.analyzing || 'Gemini AI Analyzing...'}</span>
                     </div>
                     <div className="flex gap-1">
-                      {['Scanning image', 'Detecting issue', 'Routing authority'].map((msg, i) => (
+                      {[(ui.scanningImage || 'Scanning image'), (ui.detectingIssue || 'Detecting issue'), (ui.routingAuthority || 'Routing authority')].map((msg, i) => (
                         <motion.span key={msg} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.7 }}
                           className="text-[10px] bg-black/60 text-cyan-300/80 px-2 py-0.5 rounded-full border border-cyan-500/30">{msg}</motion.span>
                       ))}
@@ -200,11 +200,11 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 
                 <div className="bg-slate-50 dark:bg-slate-700/30 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden divide-y divide-slate-200 dark:divide-slate-700">
                   {[
-                    ['Issue Detected', aiResult.issue],
-                    ['Route to Authority', aiResult.authority],
-                    ['Scope', aiResult.scope],
-                    ['Severity', aiResult.severity],
-                    ['AI Confidence', `${aiResult.confidence}%`],
+                    [ui.issueDetected || 'Issue Detected', aiResult.issue],
+                    [ui.routeToAuthority || 'Route to Authority', aiResult.authority],
+                    [ui.scope || 'Scope', aiResult.scope],
+                    [ui.severity || 'Severity', aiResult.severity],
+                    [ui.aiConfidence || 'AI Confidence', `${aiResult.confidence}%`],
                   ].map(([label, value]) => (
                     <div key={label} className="flex justify-between items-center px-4 py-3">
                       <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{label}</span>
@@ -218,7 +218,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 
                 {/* Edit title */}
                 <div>
-                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Issue Title (editable)</label>
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{ui.issueTitleLabel || 'Issue Title (editable)'}</label>
                   <input value={title} onChange={e => setTitle(e.target.value)}
                     className="w-full mt-1.5 border-2 border-slate-200 dark:border-slate-600 focus:border-[#1a237e] rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-white dark:bg-slate-700 outline-none transition-colors" />
                 </div>
@@ -227,7 +227,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
                 <div>
                   <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 block">Visibility</label>
                   <div className="flex gap-2">
-                    {['Community', 'Personal'].map(v => (
+                    {[ui.community || 'Community', ui.personal || 'Personal'].map(v => (
                       <button key={v} onClick={() => setVisibility(v)}
                         className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold border-2 transition-all ${
                           visibility === v ? 'border-[#1a237e] bg-[#1a237e] text-white' : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-300'}`}>
@@ -239,7 +239,7 @@ export default function ReportModal({ onClose, onSubmit, t = {} }) {
 
                 <button onClick={handleSubmit}
                   className="w-full bg-[#1a237e] hover:bg-[#1565c0] text-white py-3.5 rounded-xl font-bold transition-colors shadow-lg flex items-center justify-center gap-2">
-                  <Send size={16} /> Submit Report to {aiResult.authority}
+                  <Send size={16} /> {ui.submitReportTo || 'Submit Report to'} {aiResult.authority}
                 </button>
               </motion.div>
             )}

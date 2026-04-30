@@ -4,7 +4,7 @@ import { LOCALITIES } from '../data/mockData';
 import { INDIAN_LANGUAGES } from '../data/translations';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Navbar({ userRole, locality, setLocality, dark, setDark, view, setView, onReport, onLogout, onOpenProfile, langCode, setLangCode, t, notifications, setNotifications }) {
+export default function Navbar({ userRole, locality, setLocality, dark, setDark, view, setView, onReport, onLogout, onOpenProfile, langCode, setLangCode, t, ui = {}, notifications, setNotifications }) {
   const [showLocalities, setShowLocalities] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
   const [langSearch, setLangSearch] = useState('');
@@ -49,7 +49,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
             </div>
             <div>
               <h1 className="text-lg font-extrabold leading-none tracking-tight">CivicAI India</h1>
-              <p className="text-[10px] text-blue-300 leading-none">नागरिक समस्या मंच</p>
+              <p className="text-[10px] text-blue-300 leading-none">{ui.brandSub || 'Citizen Issue Platform'}</p>
             </div>
           </div>
 
@@ -100,7 +100,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                 {!['en', 'hi'].includes(langCode) ? (
                   <span className="max-w-[32px] truncate">{INDIAN_LANGUAGES.find(l => l.code === langCode)?.name}</span>
                 ) : (
-                  <><Globe size={12} /> <span>More</span></>
+                  <><Globe size={12} /> <span>{ui.more || 'More'}</span></>
                 )}
               </button>
             </div>
@@ -125,12 +125,12 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
                     className="absolute top-full mt-2 right-0 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 py-2 w-80 z-50 overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
-                      <h3 className="font-bold text-slate-800 dark:text-white">Notifications</h3>
-                      <button onClick={() => setNotifications(prev => prev.map(n => ({...n, unread: false})))} className="text-[10px] font-bold text-[#1a237e] dark:text-blue-400 hover:underline">Mark all as read</button>
+                      <h3 className="font-bold text-slate-800 dark:text-white">{ui.notifications || 'Notifications'}</h3>
+                      <button onClick={() => setNotifications(prev => prev.map(n => ({...n, unread: false})))} className="text-[10px] font-bold text-[#1a237e] dark:text-blue-400 hover:underline">{ui.markAllRead || 'Mark all as read'}</button>
                     </div>
                     <div className="max-h-80 overflow-y-auto">
                       {notifications?.length === 0 ? (
-                        <p className="text-center text-sm text-slate-400 py-6">No notifications yet</p>
+                        <p className="text-center text-sm text-slate-400 py-6">{ui.noNotificationsYet || 'No notifications yet'}</p>
                       ) : notifications?.map(n => (
                         <div key={n.id} className={`px-4 py-3 border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer ${n.unread ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''}`}>
                           <div className="flex justify-between items-start mb-1">
@@ -146,7 +146,7 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                     </div>
                     <div className="p-2 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 text-center">
                       <button className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#1a237e] dark:hover:text-blue-400">
-                        View All
+                        {ui.viewAll || 'View All'}
                       </button>
                     </div>
                   </motion.div>
@@ -190,8 +190,8 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                 <div className="flex items-center gap-2">
                   <Globe size={20} className="text-orange-300" />
                   <div>
-                    <h3 className="font-extrabold text-base">Choose Language</h3>
-                    <p className="text-blue-200 text-xs">22 Scheduled Indian Languages</p>
+                    <h3 className="font-extrabold text-base">{ui.chooseLanguage || 'Choose Language'}</h3>
+                    <p className="text-blue-200 text-xs">{ui.scheduledLanguages || '22 Scheduled Indian Languages'}</p>
                   </div>
                 </div>
                 <button onClick={() => { setShowLangModal(false); setLangSearch(''); }}
@@ -212,14 +212,14 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
                 <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl px-3 py-2.5">
                   <Search size={16} className="text-slate-400 flex-shrink-0" />
                   <input value={langSearch} onChange={e => setLangSearch(e.target.value)}
-                    placeholder="Search language or state..."
+                    placeholder={ui.searchLanguage || 'Search language or state...'}
                     className="flex-1 bg-transparent text-sm text-slate-700 dark:text-white placeholder-slate-400 outline-none" />
                 </div>
               </div>
 
               {/* Quick picks */}
               <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">Quick Select</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">{ui.quickSelect || 'Quick Select'}</p>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { code: 'en', name: 'English', english: 'English' },
@@ -242,10 +242,10 @@ export default function Navbar({ userRole, locality, setLocality, dark, setDark,
               {/* All Languages Grid */}
               <div className="p-4 max-h-[280px] overflow-y-auto">
                 <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">
-                  All Scheduled Languages ({filteredLangs.length})
+                  {ui.allScheduledLanguages || 'All Scheduled Languages'} ({filteredLangs.length})
                 </p>
                 {filteredLangs.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-6">No languages found</p>
+                  <p className="text-sm text-slate-400 text-center py-6">{ui.noLanguagesFound || 'No languages found'}</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     {filteredLangs.map(l => (

@@ -7,6 +7,269 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
   const t = getT(langCode);
   const isOther = !['en', 'hi'].includes(langCode);
   const currentLang = INDIAN_LANGUAGES.find(l => l.code === langCode);
+  const LOGIN_COPY = {
+    en: {
+      english: 'English',
+      other: 'Other',
+      citizenView: 'Citizen View',
+      authorityView: 'Authority View',
+      username: 'Username',
+      password: 'Password',
+      enterUsername: 'Enter username',
+      enterPassword: 'Enter password',
+      loginAsAuthority: 'Login as Authority',
+      or: 'or',
+      mockCitizen: 'Mock Citizen',
+      mockAuthority: 'Mock Authority',
+      secureBadge: '🔒 Secured by DigiLocker & Aadhaar Auth',
+      chooseLanguage: 'Choose Your Language',
+      scheduledLanguages: '22 Scheduled Indian Languages',
+      searchLanguage: 'Search by language or state...',
+      popular: 'Popular',
+      allScheduledLanguages: 'All Scheduled Languages',
+      noLanguagesFound: 'No languages found',
+      failedSendOtp: 'Failed to send OTP',
+      networkError: 'Network error. Is the server running?',
+      demoOtp: 'Demo OTP is 123456',
+      incorrectOtp: 'Incorrect OTP. Please try again.',
+      invalidCredentials: 'Invalid username or password',
+    },
+    hi: {
+      english: 'अंग्रेज़ी',
+      other: 'अन्य',
+      citizenView: 'नागरिक दृश्य',
+      authorityView: 'अधिकारी दृश्य',
+      username: 'उपयोगकर्ता नाम',
+      password: 'पासवर्ड',
+      enterUsername: 'उपयोगकर्ता नाम दर्ज करें',
+      enterPassword: 'पासवर्ड दर्ज करें',
+      loginAsAuthority: 'अधिकारी के रूप में लॉगिन',
+      or: 'या',
+      mockCitizen: 'डेमो नागरिक',
+      mockAuthority: 'डेमो अधिकारी',
+      secureBadge: '🔒 DigiLocker और Aadhaar Auth द्वारा सुरक्षित',
+      chooseLanguage: 'अपनी भाषा चुनें',
+      scheduledLanguages: '22 अनुसूचित भारतीय भाषाएँ',
+      searchLanguage: 'भाषा या राज्य खोजें...',
+      popular: 'लोकप्रिय',
+      allScheduledLanguages: 'सभी अनुसूचित भाषाएँ',
+      noLanguagesFound: 'कोई भाषा नहीं मिली',
+      failedSendOtp: 'OTP भेजने में विफल',
+      networkError: 'नेटवर्क त्रुटि। क्या सर्वर चल रहा है?',
+      demoOtp: 'डेमो OTP 123456 है',
+      incorrectOtp: 'गलत OTP. कृपया फिर से प्रयास करें.',
+      invalidCredentials: 'अमान्य उपयोगकर्ता नाम या पासवर्ड',
+    },
+    kn: {
+      english: 'ಇಂಗ್ಲಿಷ್',
+      other: 'ಇತರೆ',
+      citizenView: 'ನಾಗರಿಕ ದೃಶ್ಯ',
+      authorityView: 'ಅಧಿಕಾರಿ ದೃಶ್ಯ',
+      username: 'ಬಳಕೆದಾರ ಹೆಸರು',
+      password: 'ಪಾಸ್ವರ್ಡ್',
+      enterUsername: 'ಬಳಕೆದಾರ ಹೆಸರು ನಮೂದಿಸಿ',
+      enterPassword: 'ಪಾಸ್ವರ್ಡ್ ನಮೂದಿಸಿ',
+      loginAsAuthority: 'ಅಧಿಕಾರಿಯಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ',
+      or: 'ಅಥವಾ',
+      mockCitizen: 'ಡೆಮೋ ನಾಗರಿಕ',
+      mockAuthority: 'ಡೆಮೋ ಅಧಿಕಾರಿ',
+      secureBadge: '🔒 DigiLocker ಮತ್ತು Aadhaar Auth ಮೂಲಕ ಸುರಕ್ಷಿತ',
+      chooseLanguage: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+      scheduledLanguages: '22 ನಿಗದಿತ ಭಾರತೀಯ ಭಾಷೆಗಳು',
+      searchLanguage: 'ಭಾಷೆ ಅಥವಾ ರಾಜ್ಯದ ಮೂಲಕ ಹುಡುಕಿ...',
+      popular: 'ಜನಪ್ರಿಯ',
+      allScheduledLanguages: 'ಎಲ್ಲಾ ನಿಗದಿತ ಭಾಷೆಗಳು',
+      noLanguagesFound: 'ಯಾವುದೇ ಭಾಷೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
+      failedSendOtp: 'OTP ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ',
+      networkError: 'ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ಸರ್ವರ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?',
+      demoOtp: 'ಡೆಮೊ OTP 123456',
+      incorrectOtp: 'ತಪ್ಪಾದ OTP. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+      invalidCredentials: 'ತಪ್ಪಾದ ಬಳಕೆದಾರ ಹೆಸರು ಅಥವಾ ಪಾಸ್ವರ್ಡ್',
+    },
+    ml: {
+      english: 'ഇംഗ്ലീഷ്',
+      other: 'മറ്റുള്ളത്',
+      citizenView: 'പൗര ദൃശ്യം',
+      authorityView: 'അധികാരി ദൃശ്യം',
+      username: 'ഉപയോക്തൃനാമം',
+      password: 'പാസ്‌വേഡ്',
+      enterUsername: 'ഉപയോക്തൃനാമം നൽകുക',
+      enterPassword: 'പാസ്‌വേഡ് നൽകുക',
+      loginAsAuthority: 'അധികാരിയായി ലോഗിൻ ചെയ്യുക',
+      or: 'അല്ലെങ്കിൽ',
+      mockCitizen: 'ഡെമോ പൗരൻ',
+      mockAuthority: 'ഡെമോ അധികാരി',
+      secureBadge: '🔒 DigiLocker & Aadhaar Auth വഴി സുരക്ഷിതം',
+      chooseLanguage: 'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക',
+      scheduledLanguages: '22 ഷെഡ്യൂൾഡ് ഇന്ത്യൻ ഭാഷകൾ',
+      searchLanguage: 'ഭാഷയോ സംസ്ഥാനമോ ഉപയോഗിച്ച് തിരയുക...',
+      popular: 'ജനപ്രിയം',
+      allScheduledLanguages: 'എല്ലാ ഷെഡ്യൂൾഡ് ഭാഷകളും',
+      noLanguagesFound: 'ഭാഷകളൊന്നും കണ്ടെത്തിയില്ല',
+      failedSendOtp: 'OTP അയയ്ക്കാൻ കഴിഞ്ഞില്ല',
+      networkError: 'നെറ്റ്‌വർക്ക് പിശക്. സർവർ പ്രവർത്തിക്കുന്നുണ്ടോ?',
+      demoOtp: 'ഡെമോ OTP 123456 ആണ്',
+      incorrectOtp: 'തെറ്റായ OTP. ദയവായി വീണ്ടും ശ്രമിക്കുക.',
+      invalidCredentials: 'അസാധുവായ ഉപയോക്തൃനാമം അല്ലെങ്കിൽ പാസ്‌വേഡ്',
+    },
+    mr: {
+      english: 'इंग्रजी',
+      other: 'इतर',
+      citizenView: 'नागरिक दृश्य',
+      authorityView: 'अधिकारी दृश्य',
+      username: 'वापरकर्तानाव',
+      password: 'पासवर्ड',
+      enterUsername: 'वापरकर्तानाव टाका',
+      enterPassword: 'पासवर्ड टाका',
+      loginAsAuthority: 'अधिकारी म्हणून लॉगिन करा',
+      or: 'किंवा',
+      mockCitizen: 'डेमो नागरिक',
+      mockAuthority: 'डेमो अधिकारी',
+      secureBadge: '🔒 DigiLocker आणि Aadhaar Auth द्वारे सुरक्षित',
+      chooseLanguage: 'तुमची भाषा निवडा',
+      scheduledLanguages: '22 अनुसूचित भारतीय भाषा',
+      searchLanguage: 'भाषा किंवा राज्याने शोधा...',
+      popular: 'लोकप्रिय',
+      allScheduledLanguages: 'सर्व अनुसूचित भाषा',
+      noLanguagesFound: 'कोणतीही भाषा आढळली नाही',
+      failedSendOtp: 'OTP पाठवण्यात अपयश',
+      networkError: 'नेटवर्क त्रुटी. सर्व्हर सुरू आहे का?',
+      demoOtp: 'डेमो OTP 123456 आहे',
+      incorrectOtp: 'चुकीचा OTP. कृपया पुन्हा प्रयत्न करा.',
+      invalidCredentials: 'अवैध वापरकर्तानाव किंवा पासवर्ड',
+    },
+    pa: {
+      english: 'ਅੰਗਰੇਜ਼ੀ',
+      other: 'ਹੋਰ',
+      citizenView: 'ਨਾਗਰਿਕ ਦ੍ਰਿਸ਼',
+      authorityView: 'ਅਧਿਕਾਰੀ ਦ੍ਰਿਸ਼',
+      username: 'ਯੂਜ਼ਰਨੇਮ',
+      password: 'ਪਾਸਵਰਡ',
+      enterUsername: 'ਯੂਜ਼ਰਨੇਮ ਦਰਜ ਕਰੋ',
+      enterPassword: 'ਪਾਸਵਰਡ ਦਰਜ ਕਰੋ',
+      loginAsAuthority: 'ਅਧਿਕਾਰੀ ਵਜੋਂ ਲਾਗਇਨ ਕਰੋ',
+      or: 'ਜਾਂ',
+      mockCitizen: 'ਡੈਮੋ ਨਾਗਰਿਕ',
+      mockAuthority: 'ਡੈਮੋ ਅਧਿਕਾਰੀ',
+      secureBadge: '🔒 DigiLocker ਅਤੇ Aadhaar Auth ਦੁਆਰਾ ਸੁਰੱਖਿਅਤ',
+      chooseLanguage: 'ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ',
+      scheduledLanguages: '22 ਸ਼ਡਿਊਲਡ ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ',
+      searchLanguage: 'ਭਾਸ਼ਾ ਜਾਂ ਰਾਜ ਅਨੁਸਾਰ ਖੋਜੋ...',
+      popular: 'ਪ੍ਰਸਿੱਧ',
+      allScheduledLanguages: 'ਸਭ ਸ਼ਡਿਊਲਡ ਭਾਸ਼ਾਵਾਂ',
+      noLanguagesFound: 'ਕੋਈ ਭਾਸ਼ਾ ਨਹੀਂ ਮਿਲੀ',
+      failedSendOtp: 'OTP ਭੇਜਣ ਵਿੱਚ ਅਸਫਲ',
+      networkError: 'ਨੈੱਟਵਰਕ ਗਲਤੀ। ਕੀ ਸਰਵਰ ਚੱਲ ਰਿਹਾ ਹੈ?',
+      demoOtp: 'ਡੈਮੋ OTP 123456 ਹੈ',
+      incorrectOtp: 'ਗਲਤ OTP. ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.',
+      invalidCredentials: 'ਗਲਤ ਯੂਜ਼ਰਨੇਮ ਜਾਂ ਪਾਸਵਰਡ',
+    },
+    ta: {
+      english: 'ஆங்கிலம்',
+      other: 'மற்றவை',
+      citizenView: 'குடிமக்கள் பார்வை',
+      authorityView: 'அதிகாரி பார்வை',
+      username: 'பயனர் பெயர்',
+      password: 'கடவுச்சொல்',
+      enterUsername: 'பயனர் பெயரை உள்ளிடவும்',
+      enterPassword: 'கடவுச்சொல்லை உள்ளிடவும்',
+      loginAsAuthority: 'அதிகாரியாக உள்நுழைக',
+      or: 'அல்லது',
+      mockCitizen: 'டெமோ குடிமகன்',
+      mockAuthority: 'டெமோ அதிகாரி',
+      secureBadge: '🔒 DigiLocker & Aadhaar Auth மூலம் பாதுகாக்கப்படுகிறது',
+      chooseLanguage: 'உங்கள் மொழியைத் தேர்வு செய்யவும்',
+      scheduledLanguages: '22 அட்டவணைப்படுத்தப்பட்ட இந்திய மொழிகள்',
+      searchLanguage: 'மொழி அல்லது மாநிலம் மூலம் தேடு...',
+      popular: 'பிரபலமானவை',
+      allScheduledLanguages: 'அனைத்து அட்டவணைப்படுத்தப்பட்ட மொழிகள்',
+      noLanguagesFound: 'எந்த மொழிகளும் கிடைக்கவில்லை',
+      failedSendOtp: 'OTP அனுப்ப முடியவில்லை',
+      networkError: 'பிணையப் பிழை. சேவையகம் இயங்குகிறதா?',
+      demoOtp: 'டெமோ OTP 123456',
+      incorrectOtp: 'தவறான OTP. மீண்டும் முயற்சிக்கவும்.',
+      invalidCredentials: 'தவறான பயனர்பெயர் அல்லது கடவுச்சொல்',
+    },
+    te: {
+      english: 'ఇంగ్లీష్',
+      other: 'ఇతర',
+      citizenView: 'పౌర వీక్షణ',
+      authorityView: 'అధికారి వీక్షణ',
+      username: 'వినియోగదారు పేరు',
+      password: 'పాస్‌వర్డ్',
+      enterUsername: 'వినియోగదారు పేరును నమోదు చేయండి',
+      enterPassword: 'పాస్‌వర్డ్‌ను నమోదు చేయండి',
+      loginAsAuthority: 'అధికారిగా లాగిన్ చేయండి',
+      or: 'లేదా',
+      mockCitizen: 'డెమో పౌరుడు',
+      mockAuthority: 'డెమో అధికారి',
+      secureBadge: '🔒 DigiLocker & Aadhaar Auth ద్వారా సురక్షితం',
+      chooseLanguage: 'మీ భాషను ఎంచుకోండి',
+      scheduledLanguages: '22 షెడ్యూల్డ్ భారతీయ భాషలు',
+      searchLanguage: 'భాష లేదా రాష్ట్రం ద్వారా శోధించండి...',
+      popular: 'ప్రసిద్ధమైనవి',
+      allScheduledLanguages: 'అన్ని షెడ్యూల్డ్ భాషలు',
+      noLanguagesFound: 'ఏ భాషలు కనుగొనబడలేదు',
+      failedSendOtp: 'OTP పంపడం విఫలమైంది',
+      networkError: 'నెట్‌వర్క్ లోపం. సర్వర్ నడుస్తోందా?',
+      demoOtp: 'డెమో OTP 123456',
+      incorrectOtp: 'తప్పుడు OTP. దయచేసి మళ్లీ ప్రయత్నించండి.',
+      invalidCredentials: 'చెల్లని వినియోగదారు పేరు లేదా పాస్‌వర్డ్',
+    },
+    bn: {
+      english: 'ইংরেজি',
+      other: 'অন্যান্য',
+      citizenView: 'নাগরিক দৃশ্য',
+      authorityView: 'কর্তৃপক্ষ দৃশ্য',
+      username: 'ব্যবহারকারীর নাম',
+      password: 'পাসওয়ার্ড',
+      enterUsername: 'ব্যবহারকারীর নাম লিখুন',
+      enterPassword: 'পাসওয়ার্ড লিখুন',
+      loginAsAuthority: 'কর্তৃপক্ষ হিসেবে লগইন করুন',
+      or: 'অথবা',
+      mockCitizen: 'ডেমো নাগরিক',
+      mockAuthority: 'ডেমো কর্তৃপক্ষ',
+      secureBadge: '🔒 DigiLocker ও Aadhaar Auth দ্বারা সুরক্ষিত',
+      chooseLanguage: 'আপনার ভাষা বেছে নিন',
+      scheduledLanguages: '২২টি তফসিলভুক্ত ভারতীয় ভাষা',
+      searchLanguage: 'ভাষা বা রাজ্য দিয়ে অনুসন্ধান করুন...',
+      popular: 'জনপ্রিয়',
+      allScheduledLanguages: 'সব তফসিলভুক্ত ভাষা',
+      noLanguagesFound: 'কোনো ভাষা পাওয়া যায়নি',
+      failedSendOtp: 'OTP পাঠাতে ব্যর্থ হয়েছে',
+      networkError: 'নেটওয়ার্ক ত্রুটি। সার্ভার চলছে কি?',
+      demoOtp: 'ডেমো OTP 123456',
+      incorrectOtp: 'ভুল OTP. আবার চেষ্টা করুন।',
+      invalidCredentials: 'অবৈধ ব্যবহারকারীর নাম বা পাসওয়ার্ড',
+    },
+    gu: {
+      english: 'અંગ્રેજી',
+      other: 'અન્ય',
+      citizenView: 'નાગરિક દૃશ્ય',
+      authorityView: 'અધિકારી દૃશ્ય',
+      username: 'વપરાશકર્તા નામ',
+      password: 'પાસવર્ડ',
+      enterUsername: 'વપરાશકર્તા નામ દાખલ કરો',
+      enterPassword: 'પાસવર્ડ દાખલ કરો',
+      loginAsAuthority: 'અધિકારી તરીકે લોગિન કરો',
+      or: 'અથવા',
+      mockCitizen: 'ડેમો નાગરિક',
+      mockAuthority: 'ડેમો અધિકારી',
+      secureBadge: '🔒 DigiLocker અને Aadhaar Auth દ્વારા સુરક્ષિત',
+      chooseLanguage: 'તમારી ભાષા પસંદ કરો',
+      scheduledLanguages: '22 અનુસૂચિત ભારતીય ભાષાઓ',
+      searchLanguage: 'ભાષા અથવા રાજ્ય દ્વારા શોધો...',
+      popular: 'લોકપ્રિય',
+      allScheduledLanguages: 'બધી અનુસૂચિત ભાષાઓ',
+      noLanguagesFound: 'કોઈ ભાષા મળી નથી',
+      failedSendOtp: 'OTP મોકલવામાં નિષ્ફળ',
+      networkError: 'નેટવર્ક ભૂલ. સર્વર ચાલુ છે?',
+      demoOtp: 'ડેમો OTP 123456 છે',
+      incorrectOtp: 'ખોટો OTP. કૃપા કરીને ફરી પ્રયાસ કરો.',
+      invalidCredentials: 'અમાન્ય વપરાશકર્તા નામ અથવા પાસવર્ડ',
+    },
+  };
+  const loginCopy = LOGIN_COPY[langCode] || LOGIN_COPY.en;
 
   const [step, setStep] = useState('mobile');
   const [role, setRole] = useState('citizen');
@@ -31,9 +294,9 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
       });
       const data = await res.json();
       if (data.success) { setDemoMode(!!data.demo); setStep('otp'); }
-      else setError(data.message || 'Failed to send OTP');
+      else setError(data.message || loginCopy.failedSendOtp);
     } catch {
-      setError('Network error. Is the server running?');
+      setError(loginCopy.networkError);
     } finally { setLoading(false); }
   };
 
@@ -45,10 +308,12 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
       setTimeout(() => { 
         setLoading(false); 
         if (otp === '123456' || otp.length === 6) {
-          // For demo OTP, don't clear onboarding/profile - let them go through flow
+          // Reset any stale profile/setup state so the phone-login flow reaches setup
+          localStorage.removeItem('civic_onboarding_completed');
+          localStorage.removeItem('civic_profile_setup');
           onLogin(role);
         } else {
-          setError('Demo OTP is 123456');
+          setError(loginCopy.demoOtp);
         }
       }, 800);
       return;
@@ -67,10 +332,10 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
         localStorage.removeItem('civic_profile_setup');
         onLogin(role);
       } else {
-        setError(data.message || 'Incorrect OTP. Please try again.');
+        setError(data.message || loginCopy.incorrectOtp);
       }
     } catch {
-      setError('Network error. Is the server running?');
+      setError(loginCopy.networkError);
     } finally { setLoading(false); }
   };
 
@@ -82,7 +347,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
       localStorage.setItem('civic_onboarding_completed', 'true');
       onLogin('authority');
     } else {
-      setError('Invalid username or password');
+      setError(loginCopy.invalidCredentials);
     }
   };
 
@@ -149,7 +414,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
               <div className="flex bg-white/10 border border-white/20 rounded-2xl overflow-hidden">
                 <button onClick={() => handleSelectLang('en')}
                   className={`px-4 py-2 text-sm font-bold transition-colors ${langCode === 'en' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
-                  English
+                  {loginCopy.english}
                 </button>
                 <button onClick={() => handleSelectLang('hi')}
                   className={`px-4 py-2 text-sm font-bold border-x border-white/20 transition-colors ${langCode === 'hi' ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
@@ -159,7 +424,7 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                   className={`px-4 py-2 text-sm font-bold flex items-center gap-1.5 transition-colors ${isOther ? 'bg-white text-[#1a237e]' : 'text-blue-200 hover:bg-white/10'}`}>
                   {isOther && currentLang
                     ? <span className="max-w-[64px] truncate">{currentLang.name}</span>
-                    : <><Globe size={13} /> Other</>}
+                    : <><Globe size={13} /> {loginCopy.other}</>}
                 </button>
               </div>
             </div>
@@ -184,33 +449,33 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
             <div className="flex bg-slate-100 p-1 rounded-xl mb-4">
               <button onClick={() => setRole('citizen')}
                 className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${role === 'citizen' ? 'bg-white text-[#1a237e] shadow-sm' : 'text-slate-500'}`}>
-                Citizen View
+                {loginCopy.citizenView}
               </button>
               <button onClick={() => setRole('authority')}
                 className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${role === 'authority' ? 'bg-white text-[#1a237e] shadow-sm' : 'text-slate-500'}`}>
-                Authority View
+                {loginCopy.authorityView}
               </button>
             </div>
 
             {role === 'authority' ? (
               <>
                 <div>
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Username</label>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{loginCopy.username}</label>
                   <input type="text" value={username}
                     onChange={e => { setUsername(e.target.value); setError(''); }}
-                    placeholder="Enter username"
+                    placeholder={loginCopy.enterUsername}
                     className="w-full mt-2 border-2 border-slate-200 focus:border-[#1a237e] rounded-xl px-4 py-3 outline-none transition-colors text-slate-800" />
                 </div>
                 <div className="mt-4">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Password</label>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{loginCopy.password}</label>
                   <input type="password" value={password}
                     onChange={e => { setPassword(e.target.value); setError(''); }}
-                    placeholder="Enter password"
+                    placeholder={loginCopy.enterPassword}
                     className="w-full mt-2 border-2 border-slate-200 focus:border-[#1a237e] rounded-xl px-4 py-3 outline-none transition-colors text-slate-800" />
                 </div>
                 <button onClick={handleAuthorityLogin}
                   className="w-full mt-6 bg-[#1a237e] hover:bg-[#1565c0] text-white py-3.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
-                  <Shield size={18} /> Login as Authority
+                  <Shield size={18} /> {loginCopy.loginAsAuthority}
                 </button>
               </>
             ) : step === 'mobile' ? (
@@ -258,21 +523,21 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
-              <div className="relative text-center"><span className="bg-white px-3 text-xs text-slate-400">or</span></div>
+              <div className="relative text-center"><span className="bg-white px-3 text-xs text-slate-400">{loginCopy.or}</span></div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <button onClick={() => { setMockProfile('citizen'); onLogin('citizen'); }}
                 className="w-full border-2 border-slate-200 hover:border-[#1a237e] text-slate-600 hover:text-[#1a237e] py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
-                <Globe size={16} /> <span className="text-xs">Mock Citizen</span>
+                <Globe size={16} /> <span className="text-xs">{loginCopy.mockCitizen}</span>
               </button>
               <button onClick={() => { setMockProfile('authority'); onLogin('authority'); }}
                 className="w-full border-2 border-slate-200 hover:border-orange-500 text-slate-600 hover:text-orange-500 py-3 rounded-xl font-bold transition-colors flex flex-col items-center justify-center gap-1">
-                <Shield size={16} /> <span className="text-xs">Mock Authority</span>
+                <Shield size={16} /> <span className="text-xs">{loginCopy.mockAuthority}</span>
               </button>
             </div>
 
-            <p className="text-center text-xs text-slate-400">🔒 Secured by DigiLocker &amp; Aadhaar Auth</p>
+            <p className="text-center text-xs text-slate-400">{loginCopy.secureBadge}</p>
           </div>
         </motion.div>
       </div>
@@ -293,8 +558,8 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                 <div className="flex items-center gap-2">
                   <Globe size={20} className="text-orange-300" />
                   <div>
-                    <h3 className="font-extrabold text-base">Choose Your Language</h3>
-                    <p className="text-blue-200 text-xs">22 Scheduled Indian Languages</p>
+                    <h3 className="font-extrabold text-base">{loginCopy.chooseLanguage}</h3>
+                    <p className="text-blue-200 text-xs">{loginCopy.scheduledLanguages}</p>
                   </div>
                 </div>
                 <button onClick={() => { setShowLangModal(false); setLangSearch(''); }}
@@ -311,13 +576,13 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
                 <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
                   <Search size={16} className="text-slate-400 flex-shrink-0" />
                   <input value={langSearch} onChange={e => setLangSearch(e.target.value)}
-                    placeholder="Search by language or state..."
+                    placeholder={loginCopy.searchLanguage}
                     className="flex-1 bg-transparent text-sm text-slate-700 placeholder-slate-400 outline-none" />
                 </div>
               </div>
 
               <div className="px-4 py-3 border-b border-slate-100">
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">Popular</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">{loginCopy.popular}</p>
                 <div className="flex flex-wrap gap-2">
                   {['kn','ta','te','ml','mr','bn','gu','pa'].map(code => {
                     const l = INDIAN_LANGUAGES.find(x => x.code === code);
@@ -334,10 +599,10 @@ export default function LoginScreen({ onLogin, langCode, setLangCode }) {
 
               <div className="p-4 max-h-[260px] overflow-y-auto">
                 <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
-                  All Scheduled Languages ({filteredLangs.length})
+                  {loginCopy.allScheduledLanguages} ({filteredLangs.length})
                 </p>
                 {filteredLangs.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-6">No languages found</p>
+                  <p className="text-sm text-slate-400 text-center py-6">{loginCopy.noLanguagesFound}</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     {filteredLangs.map(l => (

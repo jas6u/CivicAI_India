@@ -1,7 +1,51 @@
 const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
+const BACKEND_REVERSE_URL = '/api/location/reverse';
+
+const buildLocationResult = data => {
+  const address = data?.address || {};
+
+  const locality =
+    address.neighbourhood ||
+    address.suburb ||
+    address.village ||
+    address.hamlet ||
+    address.town ||
+    address.city_district ||
+    address.city ||
+    address.county ||
+    '';
+
+  const city =
+    address.city ||
+    address.town ||
+    address.village ||
+    address.county ||
+    address.state_district ||
+    '';
+
+  const district =
+    address.county ||
+    address.city_district ||
+    address.state_district ||
+    city ||
+    '';
+
+  return {
+    locality: (locality || city || 'Current Location').trim(),
+    city: (city || locality || 'Unknown City').trim(),
+    district: (district || city || 'Unknown District').trim(),
+    pincode: (address.postcode || '').trim(),
+    formatted: (data?.display_name || '').trim(),
+  };
+};
 
 export const getCurrentPosition = () =>
   new Promise((resolve, reject) => {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      reject(new Error('Location access requires a secure context (HTTPS or localhost).'));
+      return;
+    }
+
     if (!navigator.geolocation) {
       reject(new Error('Geolocation is not supported by this browser.'));
       return;
@@ -34,62 +78,32 @@ export const getCurrentPosition = () =>
   });
 
 export const reverseGeocodeLocation = async (latitude, longitude) => {
-  try {
-    const response = await fetch(
-      `${NOMINATIM_REVERSE_URL}?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`,
-      { signal: AbortSignal.timeout(5000) } // 5 second timeout
-    );
+  const query = new URLSearchParams({ lat: String(latitude), lon: String(longitude) });
 
-    if (!response.ok) {
-      throw new Error(`Geocoding failed with status ${response.status}`);
+  try {
+    const response = await fetch(`${BACKEND_REVERSE_URL}?${query.toString()}`);
+
+    if (response.ok) {
+      const data = await response.json();
+      if (data?.success) {
+        return buildLocationResult(data);
+      }
     }
 
-    const data = await response.json();
-    if (!data || !data.address) {
+    const fallbackResponse = await fetch(
+      `${NOMINATIM_REVERSE_URL}?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`
+    );
+
+    if (!fallbackResponse.ok) {
+      throw new Error(`Geocoding failed with status ${fallbackResponse.status}`);
+    }
+
+    const fallbackData = await fallbackResponse.json();
+    if (!fallbackData || !fallbackData.address) {
       throw new Error('No address data returned from geocoding service');
     }
 
-    const address = data.address;
-
-    // Extract locality with preference order
-    const locality =
-      address.neighbourhood ||
-      address.suburb ||
-      address.village ||
-      address.hamlet ||
-      address.town ||
-      address.city_district ||
-      address.city ||
-      address.county ||
-      '';
-
-    // Extract city with preference order
-    const city =
-      address.city ||
-      address.town ||
-      address.village ||
-      address.county ||
-      address.state_district ||
-      '';
-
-    // Extract district with preference order
-    const district =
-      address.county ||
-      address.city_district ||
-      address.state_district ||
-      city ||
-      '';
-
-    // Extract postcode/pincode
-    const pincode = address.postcode || '';
-
-    return {
-      locality: (locality || city || 'Current Location').trim(),
-      city: (city || locality || 'Unknown City').trim(),
-      district: (district || city || 'Unknown District').trim(),
-      pincode: pincode.trim(),
-      formatted: (data.display_name || '').trim(),
-    };
+    return buildLocationResult(fallbackData);
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error('Geocoding request timed out. Please try again.');

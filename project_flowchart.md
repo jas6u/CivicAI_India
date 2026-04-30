@@ -1,61 +1,74 @@
 # CivicAI India Project Architecture & Flowchart
 
-Here is the flowchart mapping out how your project connects the React frontend, the Express backend, the local MySQL database, and the external APIs (MSG91 and Google Gemini).
+This flowchart matches the current app flow across the React frontend, Express backend, MySQL database, and the external services used for OTP and AI analysis.
 
 ```mermaid
 flowchart TD
-    %% User Actions
-    User([User / Citizen])
-    
-    %% Frontend Components
-    subgraph Frontend [React Frontend Vite - Port 5173]
-        UI[Web UI / Map Interface]
-        Auth[OTP Authentication]
-        Report[Issue Reporting Form]
-        Feed[Issue Feed & Map View]
+    User([Citizen / Authority User])
+
+    subgraph Frontend[React Frontend (Vite)]
+        Login[LoginScreen]
+        Onboarding[OnboardingScreen]
+        ProfileSetup[UserProfileSetup]
+        Citizen[Citizen App Shell]
+        Report[ReportModal]
+        Feed[Issue Feed]
+        Map[MapPanel]
+        Profile[ProfileModal]
+        Authority[AuthorityDashboard]
     end
 
-    %% Backend Server
-    subgraph Backend [Express.js Backend - Port 3001]
-        API_OTP["/api/otp/*"]
-        API_AI["/api/analyze"]
-        API_DB["/api/issues/*"]
+    subgraph Backend[Express API]
+        OTPSend["POST /api/otp/send"]
+        OTPVerify["POST /api/otp/verify"]
+        Analyze["POST /api/analyze"]
+        Issues["GET /api/issues\nPOST /api/issues"]
+        IssueActions["PUT /api/issues/:id/upvote\nPUT /api/issues/:id/downvote\nPUT /api/issues/:id/solve"]
+        Profiles["GET /api/profiles/:username\nPOST /api/profiles"]
     end
 
-    %% External Services
-    subgraph External [External APIs]
+    subgraph External[External Services]
         MSG91[MSG91 OTP Service]
-        Gemini[Google Gemini Vision AI]
+        Gemini[Google Gemini Vision]
     end
 
-    %% Database
-    subgraph Database [Local Database]
-        MySQL[(MySQL: civicai_db)]
+    subgraph Database[MySQL]
+        DB[(civicai_db)]
     end
 
-    %% Connections
-    User -->|Interacts with| UI
-    UI -->|1. Login/Verify| Auth
-    UI -->|2. Report Issue| Report
-    UI -->|3. View/Vote Issues| Feed
+    User --> Login
+    Login -->|request OTP| OTPSend
+    OTPSend --> MSG91
+    MSG91 -.->|demo fallback: 123456| Login
+    Login -->|verify OTP| OTPVerify
+    OTPVerify --> MSG91
 
-    %% Auth Flow
-    Auth -->|Request/Verify OTP| API_OTP
-    API_OTP <-->|SMS API| MSG91
+    Login --> Onboarding --> ProfileSetup --> Citizen
+    ProfileSetup -->|save profile metadata| Profiles
+    Profiles <-->|read/write| DB
 
-    %% AI Flow
-    Report -->|Upload Image Base64| API_AI
-    API_AI <-->|Vision Analysis| Gemini
-    API_AI -.->|Auto-fills Issue Details| Report
-    
-    %% Database Flow
-    Report -->|Submit Issue Data| API_DB
-    Feed -->|Fetch / Upvote / Solve| API_DB
+    Citizen --> Report
+    Citizen --> Feed
+    Citizen --> Map
+    Citizen --> Profile
+    User --> Authority
 
-    API_DB <-->|Read/Write| MySQL
+    Report -->|analyze image/base64| Analyze
+    Analyze --> Gemini
+    Analyze -.->|mock fallback when no API key| Report
+
+    Report -->|submit issue| Issues
+    Feed -->|load issues| Issues
+    Feed -->|vote / resolve| IssueActions
+    Authority -->|filter and mark solved| IssueActions
+
+    Issues <-->|read/write issue rows| DB
+    IssueActions <-->|update issue rows| DB
 ```
 
 ### Flow Breakdown:
-1. **User Authentication**: The user enters their phone number on the frontend. The backend calls the **MSG91** API to send and verify an OTP.
-2. **AI Image Analysis**: When a user uploads a photo of a civic issue (like a pothole), the image is sent to the backend, which forwards it to **Google Gemini AI**. Gemini analyzes the image, identifies the issue, assigns the responsible authority (e.g. BBMP), and returns the auto-filled data to the frontend form.
-3. **Database Storage**: Once the user submits the form or views the feed, the backend interacts directly with your local **MySQL** database (`civicai_db`) to save or retrieve the issues.
+1. **Login and OTP**: Citizens and authorities start at the login screen. Citizens use `/api/otp/send` and `/api/otp/verify`; the server falls back to demo OTP `123456` when MSG91 keys are missing.
+2. **Profile Setup**: After login, citizens pass through onboarding and profile setup. Profile data is kept in local storage and can also be persisted through `/api/profiles`.
+3. **Issue Reporting**: The report modal calls `/api/analyze`, which uses Gemini Vision or the mock fallback to prefill issue details before submitting to `/api/issues`.
+4. **Issue Management**: The feed and authority dashboard read from `/api/issues`, apply upvotes/downvotes, and mark issues solved through `/api/issues/:id/solve`.
+5. **Persistence**: MySQL stores issues and profiles; the backend exposes the same data to the frontend through the API routes above.

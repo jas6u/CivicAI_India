@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CheckCircle, Clock, Upload, Shield, AlertTriangle, Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
+export default function AuthorityDashboard({ issues, onMarkSolved, t = {}, ui = {} }) {
   const [filter, setFilter] = useState('All');
   const [resolutionImg, setResolutionImg] = useState({});
   const [uploading, setUploading] = useState({});
@@ -33,15 +33,15 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
             <Shield size={24} className="text-orange-300" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold">Authority Dashboard</h2>
-            <p className="text-blue-200 text-sm">BBMP — Ward 76, Indiranagar Zone</p>
+            <h2 className="text-lg font-extrabold">{ui.authorityDashboard || 'Authority Dashboard'}</h2>
+            <p className="text-blue-200 text-sm">{ui.authorityZone || 'BBMP — Ward 76, Indiranagar Zone'}</p>
           </div>
         </div>
         <div className="flex gap-3 text-center">
           {[
-            { label: 'Pending', val: issues.filter(i => i.status === 'Pending').length, color: 'text-orange-300' },
-            { label: 'Verified', val: issues.filter(i => i.status === 'Verified').length, color: 'text-cyan-300' },
-            { label: 'Solved', val: issues.filter(i => i.status === 'Solved').length, color: 'text-green-300' },
+            { label: ui.pending || 'Pending', val: issues.filter(i => i.status === 'Pending').length, color: 'text-orange-300' },
+            { label: ui.verified || 'Verified', val: issues.filter(i => i.status === 'Verified').length, color: 'text-cyan-300' },
+            { label: ui.solved || 'Solved', val: issues.filter(i => i.status === 'Solved').length, color: 'text-green-300' },
           ].map(({ label, val, color }) => (
             <div key={label} className="bg-white/10 rounded-xl px-4 py-2 border border-white/20">
               <p className={`text-2xl font-extrabold ${color}`}>{val}</p>
@@ -54,7 +54,7 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
       {/* Filter Bar */}
       <div className="flex gap-2">
         <Filter size={16} className="text-slate-400 mt-2 flex-shrink-0" />
-        {[['All','All'],['Pending', t.pending||'Pending'],['Verified',t.verified||'Verified'],['Solved',t.solved||'Solved']].map(([val,label]) => (
+        {[['All', ui.all || 'All'],['Pending', t.pending||ui.pending||'Pending'],['Verified',t.verified||ui.verified||'Verified'],['Solved',t.solved||ui.solved||'Solved']].map(([val,label]) => (
         <button key={val} onClick={() => setFilter(val)}
             className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-all ${filter === val ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
           {label}
@@ -81,7 +81,7 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
                     'bg-orange-50 text-orange-600 border-orange-200'}`}>
                     {issue.status === 'Solved' && <CheckCircle size={9} />}
                     {issue.status === 'Pending' && <Clock size={9} />}
-                    {issue.status === 'Pending' ? (t.pending || 'Pending') : issue.status === 'Verified' ? (t.verified || 'Verified') : (t.solved || 'Solved')}
+                    {issue.status === 'Pending' ? (ui.pending || 'Pending') : issue.status === 'Verified' ? (ui.verified || 'Verified') : (ui.solved || 'Solved')}
                   </span>
                 </div>
                 <h4 className="font-bold text-slate-800 dark:text-white">{issue.title}</h4>
@@ -98,21 +98,21 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
                     {/* Upload Resolution Photo */}
                     <label className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer transition-all border-2 ${uploading[issue.id] ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-[#1a237e] hover:text-[#1a237e]'}`}>
                       {uploading[issue.id]
-                        ? <><div className="w-4 h-4 border-2 border-slate-300 border-t-[#1a237e] rounded-full animate-spin" /> {t.uploading || 'Uploading...'}</>
-                        : <><Upload size={14} /> {t.markSolved ? t.markSolved.replace('Mark as ','') + ' Photo' : 'Add Resolution Photo'}</>}
+                        ? <><div className="w-4 h-4 border-2 border-slate-300 border-t-[#1a237e] rounded-full animate-spin" /> {t.uploading || ui.uploading || 'Uploading...'}</>
+                          : <><Upload size={14} /> {ui.addResolutionPhoto || (t.markSolved ? t.markSolved.replace('Mark as ','') + ' Photo' : 'Add Resolution Photo')}</>}
                       <input type="file" className="hidden" accept="image/*" onChange={e => handleResolutionUpload(issue.id, e)} disabled={uploading[issue.id]} />
                     </label>
 
                     {resolutionImg[issue.id] && (
                       <button onClick={() => onMarkSolved(issue.id, resolutionImg[issue.id])}
                         className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold transition-colors shadow">
-                        <CheckCircle size={14} /> Mark as Solved
+                        <CheckCircle size={14} /> {ui.markSolvedPhoto || 'Mark as Solved'}
                       </button>
                     )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl text-sm font-bold border border-green-200 dark:border-green-800">
-                    <CheckCircle size={14} /> Resolved
+                    <CheckCircle size={14} /> {ui.resolved || 'Resolved'}
                   </div>
                 )}
 
@@ -131,7 +131,7 @@ export default function AuthorityDashboard({ issues, onMarkSolved, t = {} }) {
         {filtered.length === 0 && (
           <div className="text-center py-12 text-slate-400 dark:text-slate-500">
             <CheckCircle size={40} className="mx-auto mb-3 text-green-300" />
-            <p className="font-bold">No issues in this category</p>
+            <p className="font-bold">{ui.noIssues || 'No issues in this category'}</p>
           </div>
         )}
       </div>

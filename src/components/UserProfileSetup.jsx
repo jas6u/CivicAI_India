@@ -36,6 +36,7 @@ export default function UserProfileSetup({ onComplete, langCode = 'en' }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState('');
+  const [autoLocationAttempted, setAutoLocationAttempted] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     username: '',
@@ -45,6 +46,22 @@ export default function UserProfileSetup({ onComplete, langCode = 'en' }) {
     city: '',
     pincode: ''
   });
+
+  useEffect(() => {
+    if (autoLocationAttempted) return;
+    setAutoLocationAttempted(true);
+
+    if (formData.locality || formData.city || formData.pincode) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      handleUseCurrentLocation();
+    }, 250);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

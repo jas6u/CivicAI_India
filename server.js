@@ -129,6 +129,72 @@ app.post('/api/otp/verify', otpLimiter, async (req, res) => {
 // Health check
 app.get('/api/health', (_, res) => res.json({ status: 'ok', mode: AUTH_KEY === 'your_msg91_authkey_here' ? 'demo' : 'live' }));
 
+app.get('/api/location/reverse', async (req, res) => {
+  const latitude = Number(req.query.lat);
+  const longitude = Number(req.query.lon);
+
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    return res.status(400).json({ success: false, message: 'Valid lat and lon query parameters are required' });
+  }
+
+  try {
+    const response = await axios.get('https://nominatim.openstreetmap.org/reverse', {
+      params: {
+        format: 'jsonv2',
+        lat: latitude,
+        lon: longitude,
+        addressdetails: 1,
+      },
+      timeout: 5000,
+      headers: {
+        'User-Agent': 'CivicAI-India/1.0',
+        Accept: 'application/json',
+        'Accept-Language': 'en',
+      },
+    });
+
+    const data = response.data;
+    const address = data?.address || {};
+    const locality =
+      address.neighbourhood ||
+      address.suburb ||
+      address.village ||
+      address.hamlet ||
+      address.town ||
+      address.city_district ||
+      address.city ||
+      address.county ||
+      '';
+    const city =
+      address.city ||
+      address.town ||
+      address.village ||
+      address.county ||
+      address.state_district ||
+      '';
+    const district =
+      address.county ||
+      address.city_district ||
+      address.state_district ||
+      city ||
+      '';
+
+    return res.json({
+      success: true,
+      locality: (locality || city || 'Current Location').trim(),
+      city: (city || locality || 'Unknown City').trim(),
+      district: (district || city || 'Unknown District').trim(),
+      pincode: (address.postcode || '').trim(),
+      formatted: (data?.display_name || '').trim(),
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.response?.data?.error || err.message || 'Failed to reverse geocode location',
+    });
+  }
+});
+
 // ──────────────────────────────────────────
 // POST /api/analyze
 // Body: { imageBase64: "data:image/jpeg;base64,..." }

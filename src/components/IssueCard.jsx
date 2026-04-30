@@ -17,7 +17,7 @@ const AUTHORITY_COLORS = {
   BSNL: 'bg-green-100 text-green-700 border-green-200',
 };
 
-export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvoted, t = {}, onViewProfile }) {
+export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvoted, t = {}, ui = {}, onViewProfile }) {
   const [expanded, setExpanded] = useState(false);
   const [showImage, setShowImage] = useState(false);
 
@@ -64,7 +64,7 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
 
           <span className={`ml-auto inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${status.color}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
-            {issue.status}
+            {issue.status === 'Pending' ? (ui.pending || 'Pending') : issue.status === 'Verified' ? (ui.verified || 'Verified') : (ui.solved || 'Solved')}
           </span>
         </div>
 
@@ -90,12 +90,12 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="relative rounded-xl overflow-hidden h-24">
               <img src={issue.beforeImg} alt="Before" className="w-full h-full object-cover" />
-              <div className="absolute bottom-1 left-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded backdrop-blur-sm font-bold">BEFORE</div>
+              <div className="absolute bottom-1 left-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded backdrop-blur-sm font-bold">{ui.before || 'BEFORE'}</div>
             </div>
             <div className="relative rounded-xl overflow-hidden h-24">
               <img src={issue.afterImg} alt="After" className="w-full h-full object-cover" />
               <div className="absolute bottom-1 left-1 bg-green-600/90 text-white text-[10px] px-1.5 py-0.5 rounded backdrop-blur-sm font-bold flex items-center gap-1">
-                <CheckCircle size={9} /> RESOLVED
+                <CheckCircle size={9} /> {ui.resolved || 'RESOLVED'}
               </div>
             </div>
           </div>
@@ -125,13 +125,13 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
 
           {issue.reportedBy && (
             <button onClick={() => onViewProfile && onViewProfile(issue.reportedBy)} className="text-xs text-slate-400 dark:text-slate-500 hover:text-[#1a237e] transition-colors">
-              by {issue.reportedBy}
+              {ui.by || 'by'} {issue.reportedBy}
             </button>
           )}
 
           <button onClick={() => setExpanded(!expanded)}
             className="ml-auto flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-[#1a237e] dark:hover:text-blue-400 transition-colors">
-            {expanded ? <><ChevronUp size={14} /> Less</> : <><ChevronDown size={14} /> {t.comments || 'Details'}</>}
+            {expanded ? <><ChevronUp size={14} /> {ui.less || 'Less'}</> : <><ChevronDown size={14} /> {ui.details || t.comments || 'Details'}</>}
           </button>
         </div>
 
@@ -143,8 +143,8 @@ export default function IssueCard({ issue, onUpvote, upvoted, onDownvote, downvo
               <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-400 space-y-1">
                 <p className="leading-relaxed">{issue.description}</p>
                 <div className="flex gap-4 mt-2 text-xs text-slate-400 dark:text-slate-500 font-medium">
-                  <span>Ward: <strong className="text-slate-600 dark:text-slate-300">{issue.ward}</strong></span>
-                  <span>Type: <strong className="text-slate-600 dark:text-slate-300">{issue.issueType}</strong></span>
+                  <span>{ui.wardLabel || 'Ward'}: <strong className="text-slate-600 dark:text-slate-300">{issue.ward}</strong></span>
+                  <span>{ui.typeLabel || 'Type'}: <strong className="text-slate-600 dark:text-slate-300">{issue.issueType}</strong></span>
                 </div>
               </div>
             </motion.div>

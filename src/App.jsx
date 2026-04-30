@@ -11,7 +11,7 @@ import ProfileModal from './components/ProfileModal';
 import MapPanel from './components/MapPanel';
 import AuthorityDashboard from './components/AuthorityDashboard';
 import { LOCALITIES, MOCK_ISSUES } from './data/mockData';
-import { getT } from './data/translations';
+import { getT, getUI } from './data/translations';
 import { Filter, Map, List, Bot } from 'lucide-react';
 
 export default function App() {
@@ -58,22 +58,29 @@ export default function App() {
   }, []);
 
   // Support forcing the app to the login screen via query param `?forceLogin=true`.
-  // When present, clear session/onboarding/profile flags and remove the param from the URL.
+  // Also treat `/login` and `/signin` as login links so they resolve to the same screen.
   useEffect(() => {
     try {
+      const pathname = window.location.pathname.replace(/\/+$/, '');
       const params = new URLSearchParams(window.location.search);
-      if (params.get('forceLogin') === 'true') {
+      const shouldForceLogin = params.get('forceLogin') === 'true' || pathname === '/login' || pathname === '/signin';
+
+      if (shouldForceLogin) {
         localStorage.removeItem('civic_logged_in');
         localStorage.removeItem('civic_onboarding_completed');
         localStorage.removeItem('civic_profile_setup');
         setLoggedIn(false);
         setShowOnboarding(true);
         setShowProfileSetup(true);
-        // Remove query param without reloading
-        params.delete('forceLogin');
-        const newSearch = params.toString();
-        const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '');
-        window.history.replaceState({}, '', newUrl);
+        // Remove route/query markers without reloading so the app stays on the login screen.
+        if (pathname === '/login' || pathname === '/signin') {
+          window.history.replaceState({}, '', '/');
+        } else {
+          params.delete('forceLogin');
+          const newSearch = params.toString();
+          const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '');
+          window.history.replaceState({}, '', newUrl);
+        }
       }
     } catch (e) {
       // ignore
@@ -86,7 +93,7 @@ export default function App() {
   const [showModal, setShowModal] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [profileViewUsername, setProfileViewUsername] = useState(null);
-  const [issues, setIssues] = useState([]);
+  const [issues, setIssues] = useState(MOCK_ISSUES);
   const [notifications, setNotifications] = useState([
     { id: 1, title: 'Welcome to CivicAI', msg: 'Start reporting issues in your locality.', time: 'Just now', unread: true },
     { id: 2, title: 'AI Verification', msg: 'Your recent reports will be verified by CivicAI.', time: '1d ago', unread: false }
@@ -94,16 +101,20 @@ export default function App() {
   useEffect(() => {
     if (loggedIn) {
       axios.get('/api/issues')
-        .then(res => setIssues(res.data.issues || []))
+        .then(res => {
+          const fetchedIssues = Array.isArray(res.data.issues) ? res.data.issues : [];
+          setIssues(fetchedIssues.length > 0 ? fetchedIssues : MOCK_ISSUES);
+        })
         .catch(err => {
           console.warn('Failed to fetch /api/issues, falling back to MOCK_ISSUES:', err?.message || err);
-          setIssues(MOCK_ISSUES || []);
+          setIssues(MOCK_ISSUES);
         });
     }
   }, [loggedIn]);
   const [feedFilter, setFeedFilter] = useState('All');
   const [showMap, setShowMap] = useState(true);
   const t = getT(langCode);
+  const ui = getUI(langCode);
 
   // Toggle dark mode on <html>
   if (dark) document.documentElement.classList.add('dark');
@@ -210,7 +221,7 @@ export default function App() {
         onReport={() => setShowModal(true)}
         onLogout={handleLogout}
         onOpenProfile={() => { setProfileViewUsername(null); setProfileModalOpen(true); }}
-        langCode={langCode} setLangCode={setLangCode} t={t}
+        langCode={langCode} setLangCode={setLangCode} t={t} ui={ui}
         notifications={notifications} setNotifications={setNotifications}
       />
 
@@ -228,15 +239,15 @@ export default function App() {
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{locality.ward} · {locality.zone} · {locality.city}</p>
                   </div>
                   <span className="flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-50 dark:bg-green-500/10 dark:text-green-300 px-2.5 py-1 rounded-full border border-green-200/80 dark:border-green-500/20">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Live
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> {ui.live}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center mt-2">
                   {[
-                    { label: 'Total', val: feedIssues.length, color: 'text-[#1a237e] dark:text-blue-400' },
-                    { label: 'AI Verified', val: feedIssues.filter(i => i.aiVerified).length, color: 'text-indigo-600 dark:text-indigo-400' },
-                    { label: 'Solved', val: feedIssues.filter(i => i.status === 'Solved').length, color: 'text-green-600 dark:text-green-400' },
+                    { label: ui.total, val: feedIssues.length, color: 'text-[#1a237e] dark:text-blue-400' },
+                    { label: ui.aiVerified, val: feedIssues.filter(i => i.aiVerified).length, color: 'text-indigo-600 dark:text-indigo-400' },
+                    { label: ui.solved, val: feedIssues.filter(i => i.status === 'Solved').length, color: 'text-green-600 dark:text-green-400' },
                   ].map(({ label, val, color }) => (
                     <div key={label} className="bg-slate-50/80 dark:bg-slate-700/50 rounded-2xl p-2.5 border border-slate-100 dark:border-slate-600 shadow-inner">
                       <p className={`text-xl font-extrabold ${color}`}>{val}</p>
@@ -250,11 +261,11 @@ export default function App() {
               <div className="relative z-0">
                 <button onClick={() => setShowMap(!showMap)}
                   className="w-full flex items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-100/80 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:border-[#1a237e] transition-colors shadow-[0_14px_50px_-30px_rgba(15,23,42,0.35)] mb-3 backdrop-blur-sm">
-                  <span className="flex items-center gap-2"><Map size={16} className="text-orange-500" /> Locality Map</span>
-                  <span className="text-xs text-slate-400">{showMap ? 'Hide' : 'Show'}</span>
+                  <span className="flex items-center gap-2"><Map size={16} className="text-orange-500" /> {ui.localityMap}</span>
+                  <span className="text-xs text-slate-400">{showMap ? ui.hide : ui.show}</span>
                 </button>
 
-                {showMap && <MapPanel issues={issues} locality={locality} dark={dark} />}
+                {showMap && <MapPanel issues={issues} locality={locality} dark={dark} ui={ui} />}
               </div>
 
               {/* AI Summary Box */}
@@ -263,7 +274,7 @@ export default function App() {
                   <div className="w-8 h-8 rounded-xl bg-[#1a237e]/10 dark:bg-[#1a237e]/20 flex items-center justify-center">
                     <Bot size={18} className="text-[#1a237e] dark:text-blue-400" />
                   </div>
-                  <h4 className="font-extrabold text-[#1a237e] dark:text-blue-300 text-sm">AI Insights</h4>
+                  <h4 className="font-extrabold text-[#1a237e] dark:text-blue-300 text-sm">{ui.aiInsights}</h4>
                 </div>
                 <ul className="space-y-2">
                   {[
@@ -289,13 +300,13 @@ export default function App() {
                   <h2 className="text-xl font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
                     <List size={20} className="text-orange-500" /> {t.feed || 'Feed'}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{feedIssues.length} issues in {locality.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{feedIssues.length} {ui.issuesIn} {locality.name}</p>
                 </div>
 
                 {/* Filter chips */}
                 <div className="flex items-center gap-2 flex-wrap">
                   <Filter size={14} className="text-slate-400" />
-                  {[['All','All'], ['Pending', t.pending || 'Pending'], ['Verified', t.verified || 'Verified'], ['Solved', t.solved || 'Solved']].map(([val, label]) => (
+                  {[['All', ui.all], ['Pending', ui.pending || 'Pending'], ['Verified', ui.verified || 'Verified'], ['Solved', ui.solved || 'Solved']].map(([val, label]) => (
                     <button key={val} onClick={() => setFeedFilter(val)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${feedFilter === val ? 'bg-[#1a237e] text-white border-[#1a237e]' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
                       {label}
@@ -306,19 +317,19 @@ export default function App() {
 
               {feedIssues.length > 0 ? (
                 feedIssues.map(issue => (
-                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} onDownvote={handleDownvote} t={t} onViewProfile={(username) => { setProfileViewUsername(username); setProfileModalOpen(true); }} />
+                  <IssueCard key={issue.id} issue={issue} onUpvote={handleUpvote} onDownvote={handleDownvote} t={t} ui={ui} onViewProfile={(username) => { setProfileViewUsername(username); setProfileModalOpen(true); }} />
                 ))
               ) : (
                 <div className="text-center py-20 text-slate-400 dark:text-slate-500">
                   <Bot size={48} className="mx-auto mb-4 opacity-30" />
                   <p className="font-bold text-lg">{t.noIssues || 'No issues found'}</p>
-                  <p className="text-sm mt-1">Be the first to report a problem in {locality.name}</p>
+                  <p className="text-sm mt-1">{ui.beFirstToReport} {locality.name}</p>
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <AuthorityDashboard issues={issues} onMarkSolved={handleMarkSolved} t={t} />
+          <AuthorityDashboard issues={issues} onMarkSolved={handleMarkSolved} t={t} ui={ui} />
         )}
       </main>
 
@@ -338,7 +349,7 @@ export default function App() {
       {/* Report Modal */}
       <AnimatePresence>
         {showModal && (
-          <ReportModal onClose={() => setShowModal(false)} onSubmit={handleNewReport} t={t} />
+          <ReportModal onClose={() => setShowModal(false)} onSubmit={handleNewReport} t={t} ui={ui} />
         )}
       </AnimatePresence>
     </div>

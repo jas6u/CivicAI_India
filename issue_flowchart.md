@@ -1,66 +1,47 @@
 # Issue Lifecycle Flowchart
 
-This flowchart specifically maps out the lifecycle of a **Civic Issue** within the platform—starting from when a user takes a photo, to the AI analysis, community voting, and final resolution.
+This flowchart traces the current report flow from upload, AI analysis, review, submission, feed moderation, and resolution.
 
 ```mermaid
 flowchart TD
-    %% User Actions
-    Start([User Reports Issue])
-    TakePic[Uploads Photo of Issue]
-    ReviewForm[Reviews & Edits Pre-filled Form]
-    Submit[Submits Issue to Platform]
+    Start([User opens ReportModal])
+    Upload[Uploads photo, video, or audio]
+    Skip[Skips upload and enters a manual description]
+    Analyze{"POST /api/analyze"}
+    Gemini[Google Gemini Vision or mock fallback]
+    Review[Reviews AI result and edits title / visibility]
+    Submit[Submits report]
+    SaveDB[(POST /api/issues -> MySQL)]
+    Feed[Issue appears in feed and map]
+    Upvote[Community upvotes]
+    Downvote[Community downvotes]
+    Dashboard[AuthorityDashboard]
+    Resolve[Uploads resolution photo]
+    MarkSolved[PUT /api/issues/:id/solve]
+    Resolved([Issue marked Solved])
 
-    %% Backend/AI Actions
-    Analyze{Google Gemini Vision AI}
-    ExtractInfo[Extracts: Title, Authority, Severity, Description]
-    SaveDB[(Save to MySQL Database)]
-    
-    %% Community Actions
-    Feed[Displayed on Feed & Map]
-    VoteUp[Community Upvotes]
-    VoteDown[Community Downvotes]
-    
-    %% Resolution
-    Solve[Issue Marked as Solved]
-    UploadAfter[Upload 'After' Photo]
-    Resolved([Issue Resolved])
+    Start --> Upload --> Analyze
+    Start --> Skip --> Analyze
+    Analyze --> Gemini --> Review --> Submit
+    Submit --> SaveDB --> Feed
+    Feed --> Upvote --> Feed
+    Feed --> Downvote --> Feed
+    Feed --> Dashboard --> Resolve --> MarkSolved --> Resolved
 
-    %% The Flow
-    Start --> TakePic
-    TakePic -->|Base64 Image| Analyze
-    
-    Analyze -->|Success (Confidence > 70%)| ExtractInfo
-    Analyze -->|Mock/Demo Fallback| ExtractInfo
-    
-    ExtractInfo -->|Auto-fills| ReviewForm
-    ReviewForm --> Submit
-    
-    Submit -->|POST /api/issues| SaveDB
-    SaveDB --> Feed
-    
-    Feed -->|PUT /api/issues/:id/upvote| VoteUp
-    Feed -->|PUT /api/issues/:id/downvote| VoteDown
-    
-    VoteUp --> Feed
-    VoteDown --> Feed
-    
-    Feed -->|Authority Action / Fix| Solve
-    Solve -->|PUT /api/issues/:id/solve| UploadAfter
-    UploadAfter --> SaveDB
-    SaveDB --> Resolved
-    
     %% Styling
     classDef ai fill:#e1bee7,stroke:#8e24aa,stroke-width:2px;
     classDef db fill:#bbdefb,stroke:#1e88e5,stroke-width:2px;
     classDef endNode fill:#c8e6c9,stroke:#43a047,stroke-width:2px;
-    
+
     class Analyze ai;
+    class Gemini ai;
     class SaveDB db;
     class Resolved endNode;
 ```
 
 ### Flow Breakdown:
-1. **Reporting (AI Assist)**: The user uploads a picture. The frontend hits `/api/analyze`. Gemini AI returns the issue type, which municipal authority is responsible (e.g. BWSSB, BESCOM), and severity.
-2. **Database Entry**: After reviewing, the form hits `/api/issues` where it's stored in MySQL with initial states (`status='Open'`, `upvotes=1`).
-3. **Community Voting**: Other users interact with the feed and map, hitting `/api/issues/:id/upvote` or `downvote` to prioritize it.
-4. **Resolution**: Once the civic authority fixes the issue, an "After" image is uploaded via `/api/issues/:id/solve`, and the status in the database changes to "Solved".
+1. **Capture or skip**: Users can upload evidence or skip straight to a manual report.
+2. **AI assist**: The frontend sends the image data to `/api/analyze`; Gemini returns issue type, authority, scope, severity, and confidence, or the server uses a demo fallback when no key is configured.
+3. **Submit**: The reviewed report is stored via `/api/issues` with the initial pending state and media payload.
+4. **Community and authority actions**: Citizens vote from the feed, and authorities use the dashboard to upload a resolution photo and mark the issue solved.
+5. **Completion**: The issue record is updated with the solved status and after-image data.

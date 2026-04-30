@@ -6,12 +6,12 @@
     <title>CivicAI India - Project Flowcharts</title>
     <script type="module">
         import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ 
-            startOnLoad: true, 
+        mermaid.initialize({
+            startOnLoad: true,
             theme: 'base',
-            themeVariables: { 
-                primaryColor: '#f8fafc', 
-                lineColor: '#1a237e', 
+            themeVariables: {
+                primaryColor: '#f8fafc',
+                lineColor: '#1a237e',
                 textColor: '#1e293b',
                 fontFamily: 'sans-serif'
             }
@@ -27,120 +27,110 @@
 </head>
 <body>
     <h1>CivicAI India - Architecture Flowchart</h1>
-    <p>Shows how the Frontend, Backend, Database, and APIs communicate.</p>
+    <p>Shows how the frontend, backend, database, and external services communicate.</p>
     <div class="mermaid">
         flowchart TD
-            %% User Actions
-            User(["User / Citizen"])
-            
-            %% Frontend Components
+            User([Citizen / Authority User])
+
             subgraph Frontend ["React Frontend (Vite)"]
                 direction LR
-                UI["Web UI / Map Interface"]
-                Auth["OTP Authentication"]
-                Report["Issue Reporting Form"]
-                Feed["Issue Feed & Map View"]
+                Login["LoginScreen"]
+                Onboarding["OnboardingScreen"]
+                ProfileSetup["UserProfileSetup"]
+                Citizen["Citizen App Shell"]
+                Report["ReportModal"]
+                Feed["Issue Feed"]
+                Map["MapPanel"]
+                Profile["ProfileModal"]
+                Authority["AuthorityDashboard"]
             end
 
-            %% Backend Server
-            subgraph Backend ["Express.js Backend"]
+            subgraph Backend ["Express API"]
                 direction LR
-                API_OTP["/api/otp/*"]
-                API_AI["/api/analyze"]
-                API_DB["/api/issues/*"]
+                OTPSend["POST /api/otp/send"]
+                OTPVerify["POST /api/otp/verify"]
+                Analyze["POST /api/analyze"]
+                Issues["GET /api/issues\nPOST /api/issues"]
+                IssueActions["PUT /api/issues/:id/upvote\nPUT /api/issues/:id/downvote\nPUT /api/issues/:id/solve"]
+                Profiles["GET /api/profiles/:username\nPOST /api/profiles"]
             end
 
-            %% External Services
-            subgraph External ["External APIs"]
+            subgraph External ["External Services"]
                 direction LR
                 MSG91["MSG91 OTP Service"]
-                Gemini["Google Gemini Vision AI"]
+                Gemini["Google Gemini Vision"]
             end
 
-            %% Database
-            subgraph Database ["Local Database"]
-                MySQL[("MySQL: civicai_db")]
+            subgraph Database ["MySQL"]
+                DB[("civicai_db")]
             end
 
-            %% Connections
-            User -->|"Interacts with"| UI
-            UI -->|"1. Login/Verify"| Auth
-            UI -->|"2. Report Issue"| Report
-            UI -->|"3. View/Vote Issues"| Feed
+            User --> Login
+            Login -->|"request OTP"| OTPSend
+            OTPSend --> MSG91
+            MSG91 -.->|"demo fallback: 123456"| Login
+            Login -->|"verify OTP"| OTPVerify
+            OTPVerify --> MSG91
 
-            %% Auth Flow
-            Auth -->|"Request/Verify OTP"| API_OTP
-            API_OTP <-->|"SMS API"| MSG91
+            Login --> Onboarding --> ProfileSetup --> Citizen
+            ProfileSetup -->|"save profile metadata"| Profiles
+            Profiles <-->|"read/write"| DB
 
-            %% AI Flow
-            Report -->|"Upload Image Base64"| API_AI
-            API_AI <-->|"Vision Analysis"| Gemini
-            API_AI -.->|"Auto-fills Issue Details"| Report
-            
-            %% Database Flow
-            Report -->|"Submit Issue Data"| API_DB
-            Feed -->|"Fetch / Upvote / Solve"| API_DB
+            Citizen --> Report
+            Citizen --> Feed
+            Citizen --> Map
+            Citizen --> Profile
+            User --> Authority
 
-            API_DB <-->|"Read/Write"| MySQL
+            Report -->|"analyze image/base64"| Analyze
+            Analyze --> Gemini
+            Analyze -.->|"mock fallback when no API key"| Report
+
+            Report -->|"submit issue"| Issues
+            Feed -->|"load issues"| Issues
+            Feed -->|"vote / resolve"| IssueActions
+            Authority -->|"filter and mark solved"| IssueActions
+
+            Issues <-->|"read/write issue rows"| DB
+            IssueActions <-->|"update issue rows"| DB
     </div>
 
     <hr>
 
     <h1>Issue Lifecycle Flowchart</h1>
-    <p>Shows the lifecycle of an issue from photo upload to resolution.</p>
+    <p>Shows the lifecycle of an issue from report capture to resolution.</p>
     <div class="mermaid">
         flowchart TD
-            %% User Actions
-            Start(["User Reports Issue"])
-            TakePic["Uploads Photo of Issue"]
-            ReviewForm["Reviews & Edits Pre-filled Form"]
-            Submit["Submits Issue to Platform"]
+            Start(["User opens ReportModal"])
+            Upload["Uploads photo, video, or audio"]
+            Skip["Skips upload and enters a manual description"]
+            Analyze{"POST /api/analyze"}
+            Gemini["Google Gemini Vision or mock fallback"]
+            Review["Reviews AI result and edits title / visibility"]
+            Submit["Submits report"]
+            SaveDB[("POST /api/issues -> MySQL")]
+            Feed["Issue appears in feed and map"]
+            Upvote["Community upvotes"]
+            Downvote["Community downvotes"]
+            Dashboard["AuthorityDashboard"]
+            Resolve["Uploads resolution photo"]
+            MarkSolved["PUT /api/issues/:id/solve"]
+            Resolved(["Issue marked Solved"])
 
-            %% Backend/AI Actions
-            Analyze{"Google Gemini Vision AI"}
-            ExtractInfo["Extracts: Title, Authority, Severity, Description"]
-            SaveDB[("Save to MySQL Database")]
-            
-            %% Community Actions
-            Feed["Displayed on Feed & Map"]
-            VoteUp["Community Upvotes"]
-            VoteDown["Community Downvotes"]
-            
-            %% Resolution
-            Solve["Issue Marked as Solved"]
-            UploadAfter["Upload 'After' Photo"]
-            Resolved(["Issue Resolved"])
+            Start --> Upload --> Analyze
+            Start --> Skip --> Analyze
+            Analyze --> Gemini --> Review --> Submit
+            Submit --> SaveDB --> Feed
+            Feed --> Upvote --> Feed
+            Feed --> Downvote --> Feed
+            Feed --> Dashboard --> Resolve --> MarkSolved --> Resolved
 
-            %% The Flow
-            Start --> TakePic
-            TakePic -->|"Base64 Image"| Analyze
-            
-            Analyze -->|"Success (Confidence > 70%)"| ExtractInfo
-            Analyze -->|"Mock/Demo Fallback"| ExtractInfo
-            
-            ExtractInfo -->|"Auto-fills"| ReviewForm
-            ReviewForm --> Submit
-            
-            Submit -->|"POST /api/issues"| SaveDB
-            SaveDB --> Feed
-            
-            Feed -->|"PUT /api/issues/:id/upvote"| VoteUp
-            Feed -->|"PUT /api/issues/:id/downvote"| VoteDown
-            
-            VoteUp --> Feed
-            VoteDown --> Feed
-            
-            Feed -->|"Authority Action / Fix"| Solve
-            Solve -->|"PUT /api/issues/:id/solve"| UploadAfter
-            UploadAfter --> SaveDB
-            SaveDB --> Resolved
-            
-            %% Styling
             classDef ai fill:#e1bee7,stroke:#8e24aa,stroke-width:2px;
             classDef db fill:#bbdefb,stroke:#1e88e5,stroke-width:2px;
             classDef endNode fill:#c8e6c9,stroke:#43a047,stroke-width:2px;
-            
+
             class Analyze ai;
+            class Gemini ai;
             class SaveDB db;
             class Resolved endNode;
     </div>
